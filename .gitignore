@@ -1,0 +1,7 @@
+# Seleção local do usuário
+selection.json
+
+# Arquivos temporários de build/SO
+*.tmp
+.DS_Store
+Thumbs.db

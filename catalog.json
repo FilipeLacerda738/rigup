@@ -1,0 +1,2336 @@
+{
+  "categories": [
+    {
+      "id": "browsers",
+      "name": "Navegadores",
+      "items": [
+        {
+          "id": "google-chrome",
+          "name": "Google Chrome",
+          "description": "Navegador web oficial do Google",
+          "winget_id": "Google.Chrome",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "deb",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb",
+            "dpkg_name": "google-chrome-stable"
+          },
+          "profiles": ["essential", "dev", "gamer"]
+        },
+        {
+          "id": "brave",
+          "name": "Brave",
+          "description": "Navegador focado em privacidade com bloqueio de anúncios integrado",
+          "winget_id": "Brave.Brave",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "snap",
+            "package": "brave",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": []
+        },
+        {
+          "id": "firefox",
+          "name": "Firefox",
+          "description": "Navegador open-source da Mozilla",
+          "winget_id": "Mozilla.Firefox",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "apt",
+            "package": "firefox",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": "firefox"
+          },
+          "profiles": ["dev"]
+        },
+        {
+          "id": "opera-gx",
+          "name": "Opera GX",
+          "description": "Navegador gamer com limitadores de CPU, RAM e rede",
+          "winget_id": "Opera.OperaGX",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["gamer"]
+        },
+        {
+          "id": "vivaldi",
+          "name": "Vivaldi",
+          "description": "Navegador altamente personalizável para usuários avançados",
+          "winget_id": "Vivaldi.Vivaldi",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "deb",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "https://downloads.vivaldi.com/stable/vivaldi-stable_amd64.deb",
+            "dpkg_name": "vivaldi-stable"
+          },
+          "profiles": []
+        },
+        {
+          "id": "microsoft-edge",
+          "name": "Microsoft Edge",
+          "description": "Navegador oficial da Microsoft baseado em Chromium",
+          "winget_id": "Microsoft.Edge",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": []
+        },
+        {
+          "id": "tor-browser",
+          "name": "Tor Browser",
+          "description": "Navegador anônimo oficial da rede Tor",
+          "winget_id": "TorProject.TorBrowser",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "apt",
+            "package": "torbrowser-launcher",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": "torbrowser-launcher"
+          },
+          "profiles": []
+        }
+      ]
+    },
+    {
+      "id": "ai",
+      "name": "IA & Agentes",
+      "items": [
+        {
+          "id": "google-antigravity",
+          "name": "Google Antigravity",
+          "description": "IDE agêntica oficial do Google DeepMind",
+          "winget_id": "Google.Antigravity",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["ai", "dev"]
+        },
+        {
+          "id": "chatgpt-desktop",
+          "name": "ChatGPT Desktop",
+          "description": "Aplicativo desktop oficial da OpenAI",
+          "winget_id": "OpenAI.ChatGPT",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["ai"]
+        },
+        {
+          "id": "claude-desktop",
+          "name": "Claude Desktop",
+          "description": "Aplicativo desktop oficial da Anthropic",
+          "winget_id": "Anthropic.Claude",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["ai"]
+        },
+        {
+          "id": "perplexity",
+          "name": "Perplexity",
+          "description": "Motor de busca e pesquisa com IA oficial da Perplexity AI",
+          "winget_id": "9P9XG917PWCJ",
+          "winget_source": "msstore",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["ai"]
+        },
+        {
+          "id": "cursor",
+          "name": "Cursor",
+          "description": "Editor de código com IA integrada da Anysphere",
+          "winget_id": "Anysphere.Cursor",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["ai", "dev"]
+        },
+        {
+          "id": "windsurf",
+          "name": "Windsurf",
+          "description": "IDE com agente Cascade da Codeium",
+          "winget_id": "Codeium.Windsurf",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["ai"]
+        },
+        {
+          "id": "zed",
+          "name": "Zed",
+          "description": "Editor de alta performance em Rust com recursos de IA",
+          "winget_id": "ZedIndustries.Zed",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["ai", "dev"]
+        },
+        {
+          "id": "ollama",
+          "name": "Ollama",
+          "description": "Execute LLMs locais facilmente via CLI e API",
+          "winget_id": "Ollama.Ollama",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "ollama",
+          "linux": {
+            "method": "snap",
+            "package": "ollama",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["ai", "dev"]
+        },
+        {
+          "id": "lm-studio",
+          "name": "LM Studio",
+          "description": "Interface gráfica para baixar e rodar modelos GGUF/MLX localmente",
+          "winget_id": "ElementLabs.LMStudio",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["ai"]
+        },
+        {
+          "id": "jan",
+          "name": "Jan",
+          "description": "Assistente de IA local 100% offline e open-source",
+          "winget_id": "Jan.Jan",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["ai"]
+        },
+        {
+          "id": "anythingllm",
+          "name": "AnythingLLM",
+          "description": "Workspace completo para RAG e chat com documentos locais",
+          "winget_id": "MintplexLabs.AnythingLLM",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["ai"]
+        },
+        {
+          "id": "gemini-cli",
+          "name": "Gemini CLI",
+          "description": "Agente oficial do Google Gemini no terminal (via npm)",
+          "winget_id": "",
+          "winget_source": "",
+          "win_npm_pkg": "@google/gemini-cli",
+          "bin_check": "gemini",
+          "linux": {
+            "method": "npm",
+            "package": "@google/gemini-cli",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["ai", "dev"]
+        },
+        {
+          "id": "claude-code",
+          "name": "Claude Code",
+          "description": "Agente oficial de engenharia da Anthropic no terminal",
+          "winget_id": "Anthropic.ClaudeCode",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "claude",
+          "linux": {
+            "method": "npm",
+            "package": "@anthropic-ai/claude-code",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["ai", "dev"]
+        },
+        {
+          "id": "codex-cli",
+          "name": "Codex CLI",
+          "description": "Agente oficial de código da OpenAI no terminal",
+          "winget_id": "OpenAI.Codex",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "codex",
+          "linux": {
+            "method": "npm",
+            "package": "@openai/codex",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["ai", "dev"]
+        }
+      ]
+    },
+    {
+      "id": "runtimes",
+      "name": "DLLs & Runtimes",
+      "items": [
+        {
+          "id": "vcredist-2015-x64",
+          "name": "Visual C++ 2015-2022 (x64)",
+          "description": "Bibliotecas C++ essenciais para jogos e apps 64-bit",
+          "winget_id": "Microsoft.VCRedist.2015+.x64",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["essential", "gamer", "dev"]
+        },
+        {
+          "id": "vcredist-2015-x86",
+          "name": "Visual C++ 2015-2022 (x86)",
+          "description": "Bibliotecas C++ essenciais para jogos e apps 32-bit",
+          "winget_id": "Microsoft.VCRedist.2015+.x86",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["essential", "gamer"]
+        },
+        {
+          "id": "vcredist-2013-x64",
+          "name": "Visual C++ 2013 (x64)",
+          "description": "Runtime legado Microsoft Visual C++ 2013 64-bit",
+          "winget_id": "Microsoft.VCRedist.2013.x64",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["essential", "gamer"]
+        },
+        {
+          "id": "vcredist-2013-x86",
+          "name": "Visual C++ 2013 (x86)",
+          "description": "Runtime legado Microsoft Visual C++ 2013 32-bit",
+          "winget_id": "Microsoft.VCRedist.2013.x86",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["essential", "gamer"]
+        },
+        {
+          "id": "vcredist-2012-x64",
+          "name": "Visual C++ 2012 (x64)",
+          "description": "Runtime legado Microsoft Visual C++ 2012 64-bit",
+          "winget_id": "Microsoft.VCRedist.2012.x64",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["essential", "gamer"]
+        },
+        {
+          "id": "vcredist-2012-x86",
+          "name": "Visual C++ 2012 (x86)",
+          "description": "Runtime legado Microsoft Visual C++ 2012 32-bit",
+          "winget_id": "Microsoft.VCRedist.2012.x86",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["essential", "gamer"]
+        },
+        {
+          "id": "vcredist-2010-x64",
+          "name": "Visual C++ 2010 (x64)",
+          "description": "Runtime legado Microsoft Visual C++ 2010 64-bit",
+          "winget_id": "Microsoft.VCRedist.2010.x64",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["essential", "gamer"]
+        },
+        {
+          "id": "vcredist-2010-x86",
+          "name": "Visual C++ 2010 (x86)",
+          "description": "Runtime legado Microsoft Visual C++ 2010 32-bit",
+          "winget_id": "Microsoft.VCRedist.2010.x86",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["essential", "gamer"]
+        },
+        {
+          "id": "vcredist-2008-x64",
+          "name": "Visual C++ 2008 (x64)",
+          "description": "Runtime legado Microsoft Visual C++ 2008 64-bit",
+          "winget_id": "Microsoft.VCRedist.2008.x64",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["essential", "gamer"]
+        },
+        {
+          "id": "vcredist-2008-x86",
+          "name": "Visual C++ 2008 (x86)",
+          "description": "Runtime legado Microsoft Visual C++ 2008 32-bit",
+          "winget_id": "Microsoft.VCRedist.2008.x86",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["essential", "gamer"]
+        },
+        {
+          "id": "directx-runtime",
+          "name": "DirectX End-User Runtime",
+          "description": "DLLs DirectX 9/10/11 legadas (d3dx9, xinput, xaudio)",
+          "winget_id": "Microsoft.DirectX",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["essential", "gamer"]
+        },
+        {
+          "id": "dotnet-desktop-8",
+          "name": ".NET Desktop Runtime 8",
+          "description": "Runtime Microsoft .NET 8 LTS para aplicações desktop",
+          "winget_id": "Microsoft.DotNet.DesktopRuntime.8",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["essential", "dev"]
+        },
+        {
+          "id": "dotnet-desktop-9",
+          "name": ".NET Desktop Runtime 9",
+          "description": "Runtime Microsoft .NET 9 para aplicações desktop",
+          "winget_id": "Microsoft.DotNet.DesktopRuntime.9",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["essential", "dev"]
+        },
+        {
+          "id": "dotnet-framework-481",
+          "name": ".NET Framework 4.8.1",
+          "description": "Runtime clássico Microsoft .NET Framework 4.8.1",
+          "winget_id": "Microsoft.DotNet.Framework.Runtime",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["essential"]
+        },
+        {
+          "id": "openal",
+          "name": "OpenAL",
+          "description": "Biblioteca de áudio 3D multiplataforma usada por jogos",
+          "winget_id": "CreativeTechnology.OpenAL",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "apt",
+            "package": "libopenal1",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": "libopenal1"
+          },
+          "profiles": ["essential", "gamer"]
+        },
+        {
+          "id": "vulkan-runtime",
+          "name": "Vulkan Runtime",
+          "description": "Loader oficial da API gráfica Vulkan",
+          "winget_id": "KhronosGroup.VulkanRT",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "apt",
+            "package": "vulkan-tools mesa-vulkan-drivers",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": "vulkan-tools"
+          },
+          "profiles": ["essential", "gamer"]
+        }
+      ]
+    },
+    {
+      "id": "hardware",
+      "name": "Drivers & Hardware",
+      "items": [
+        {
+          "id": "nvidia-app",
+          "name": "NVIDIA App",
+          "description": "Painel unificado oficial da NVIDIA para drivers GeForce",
+          "winget_id": "Nvidia.NvidiaApp",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["gamer"]
+        },
+        {
+          "id": "nvidia-broadcast",
+          "name": "NVIDIA Broadcast",
+          "description": "Cancelamento de ruído e efeitos de câmera com IA RTX",
+          "winget_id": "Nvidia.Broadcast",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": []
+        },
+        {
+          "id": "intel-dsa",
+          "name": "Intel Driver & Support Assistant",
+          "description": "Assistente oficial da Intel para drivers Wi-Fi, Bluetooth e GPU",
+          "winget_id": "Intel.IntelDriverAndSupportAssistant",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": []
+        },
+        {
+          "id": "logi-options-plus",
+          "name": "Logi Options+",
+          "description": "Software oficial da Logitech para mouses e teclados de produtividade",
+          "winget_id": "Logitech.OptionsPlus",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": []
+        },
+        {
+          "id": "logitech-ghub",
+          "name": "Logitech G HUB",
+          "description": "Software oficial Logitech G para periféricos gamer",
+          "winget_id": "Logitech.GHUB",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": []
+        },
+        {
+          "id": "corsair-icue",
+          "name": "Corsair iCUE 5",
+          "description": "Controle de RGB, curvas de fan e periféricos Corsair",
+          "winget_id": "Corsair.iCUE.5",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": []
+        },
+        {
+          "id": "razer-synapse",
+          "name": "Razer Synapse 4",
+          "description": "Suite oficial Razer para mouse, teclado e Chroma RGB",
+          "winget_id": "RazerInc.RazerInstaller.Synapse4",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": []
+        },
+        {
+          "id": "cpu-z",
+          "name": "CPU-Z",
+          "description": "Diagnóstico detalhado de processador, placa-mãe e memória RAM",
+          "winget_id": "CPUID.CPU-Z",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["essential", "gamer"]
+        },
+        {
+          "id": "gpu-z",
+          "name": "GPU-Z",
+          "description": "Monitoramento e diagnóstico completo da placa de vídeo",
+          "winget_id": "TechPowerUp.GPU-Z",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["gamer"]
+        },
+        {
+          "id": "hwmonitor",
+          "name": "HWMonitor",
+          "description": "Leitura de temperaturas, voltagens e rotações de fans",
+          "winget_id": "CPUID.HWMonitor",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["gamer"]
+        },
+        {
+          "id": "hwinfo",
+          "name": "HWiNFO",
+          "description": "Sensores avançados e inventário completo de hardware",
+          "winget_id": "REALiX.HWiNFO",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["essential", "gamer"]
+        },
+        {
+          "id": "crystaldiskinfo",
+          "name": "CrystalDiskInfo",
+          "description": "Monitor de saúde S.M.A.R.T. e temperatura de SSD/HDD",
+          "winget_id": "CrystalDewWorld.CrystalDiskInfo",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["essential"]
+        },
+        {
+          "id": "crystaldiskmark",
+          "name": "CrystalDiskMark",
+          "description": "Benchmark de leitura e escrita para SSD e NVMe",
+          "winget_id": "CrystalDewWorld.CrystalDiskMark",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": []
+        },
+        {
+          "id": "furmark",
+          "name": "FurMark 2",
+          "description": "Teste de estresse térmico e estabilidade para GPU",
+          "winget_id": "Geeks3D.FurMark.2",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": []
+        },
+        {
+          "id": "fancontrol",
+          "name": "FanControl",
+          "description": "Controle avançado e leve de curvas de ventoinhas no Windows",
+          "winget_id": "Rem0o.FanControl",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": []
+        }
+      ]
+    },
+    {
+      "id": "gaming",
+      "name": "Gamers & Launchers",
+      "items": [
+        {
+          "id": "steam",
+          "name": "Steam",
+          "description": "Plataforma oficial de jogos da Valve",
+          "winget_id": "Valve.Steam",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "deb",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "https://cdn.akamai.steamstatic.com/client/installer/steam.deb",
+            "dpkg_name": "steam-launcher"
+          },
+          "profiles": ["gamer"]
+        },
+        {
+          "id": "epic-games",
+          "name": "Epic Games Launcher",
+          "description": "Launcher oficial da Epic Games Store",
+          "winget_id": "EpicGames.EpicGamesLauncher",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["gamer"]
+        },
+        {
+          "id": "ubisoft-connect",
+          "name": "Ubisoft Connect",
+          "description": "Cliente oficial de jogos da Ubisoft",
+          "winget_id": "Ubisoft.Connect",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["gamer"]
+        },
+        {
+          "id": "ea-app",
+          "name": "EA app",
+          "description": "Launcher oficial da Electronic Arts",
+          "winget_id": "ElectronicArts.EADesktop",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["gamer"]
+        },
+        {
+          "id": "gog-galaxy",
+          "name": "GOG Galaxy",
+          "description": "Cliente oficial da GOG para jogos sem DRM",
+          "winget_id": "GOG.Galaxy",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["gamer"]
+        },
+        {
+          "id": "battlenet",
+          "name": "Battle.net",
+          "description": "Launcher oficial da Blizzard Entertainment",
+          "winget_id": "Blizzard.BattleNet",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["gamer"]
+        },
+        {
+          "id": "playnite",
+          "name": "Playnite",
+          "description": "Gerenciador unificado open-source para todas as bibliotecas de jogos",
+          "winget_id": "Playnite.Playnite",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["gamer"]
+        },
+        {
+          "id": "discord",
+          "name": "Discord",
+          "description": "Chat de voz, vídeo e comunidades para gamers e devs",
+          "winget_id": "Discord.Discord",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "deb",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "https://discord.com/api/download?platform=linux&format=deb",
+            "dpkg_name": "discord"
+          },
+          "profiles": ["gamer"]
+        },
+        {
+          "id": "msi-afterburner",
+          "name": "MSI Afterburner",
+          "description": "Overclocking, curvas de fan e monitoramento de GPU",
+          "winget_id": "Guru3D.Afterburner",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["gamer"]
+        },
+        {
+          "id": "rtss",
+          "name": "RivaTuner Statistics Server",
+          "description": "Overlay de FPS/frametime e limitador de quadros (RTSS)",
+          "winget_id": "Guru3D.RTSS",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["gamer"]
+        },
+        {
+          "id": "retroarch",
+          "name": "RetroArch",
+          "description": "Frontend oficial multi-sistema para emuladores Libretro",
+          "winget_id": "Libretro.RetroArch",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "apt",
+            "package": "retroarch",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": "retroarch"
+          },
+          "profiles": ["gamer"]
+        },
+        {
+          "id": "parsec",
+          "name": "Parsec",
+          "description": "Streaming remoto de baixa latência para jogos e trabalho",
+          "winget_id": "Parsec.Parsec",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "deb",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "https://builds.parsec.app/package/parsec-linux.deb",
+            "dpkg_name": "parsec"
+          },
+          "profiles": ["gamer"]
+        },
+        {
+          "id": "moonlight",
+          "name": "Moonlight",
+          "description": "Cliente open-source de streaming GameStream/Sunshine",
+          "winget_id": "MoonlightGameStreamingProject.Moonlight",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "snap",
+            "package": "moonlight",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["gamer"]
+        }
+      ]
+    },
+    {
+      "id": "dev",
+      "name": "Dev & Bancos",
+      "items": [
+        {
+          "id": "vscode",
+          "name": "VS Code",
+          "description": "Visual Studio Code oficial da Microsoft",
+          "winget_id": "Microsoft.VisualStudioCode",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "code",
+          "linux": {
+            "method": "snap",
+            "package": "code",
+            "snap_classic": true,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["dev"]
+        },
+        {
+          "id": "neovim",
+          "name": "Neovim",
+          "description": "Editor extensível moderno baseado em Vim",
+          "winget_id": "Neovim.Neovim",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "nvim",
+          "linux": {
+            "method": "apt",
+            "package": "neovim",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": "neovim"
+          },
+          "profiles": ["dev"]
+        },
+        {
+          "id": "windows-terminal",
+          "name": "Windows Terminal",
+          "description": "Terminal moderno oficial da Microsoft com abas e GPU",
+          "winget_id": "Microsoft.WindowsTerminal",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "wt",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["dev", "essential"]
+        },
+        {
+          "id": "powershell-7",
+          "name": "PowerShell 7",
+          "description": "PowerShell multiplataforma mais recente da Microsoft",
+          "winget_id": "Microsoft.PowerShell",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "pwsh",
+          "linux": {
+            "method": "snap",
+            "package": "powershell",
+            "snap_classic": true,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["dev"]
+        },
+        {
+          "id": "git",
+          "name": "Git",
+          "description": "Sistema de controle de versão distribuído",
+          "winget_id": "Git.Git",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "git",
+          "linux": {
+            "method": "apt",
+            "package": "git",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": "git"
+          },
+          "profiles": ["dev", "ai"]
+        },
+        {
+          "id": "github-cli",
+          "name": "GitHub CLI",
+          "description": "Interface oficial do GitHub no terminal (gh)",
+          "winget_id": "GitHub.cli",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "gh",
+          "linux": {
+            "method": "apt",
+            "package": "gh",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": "gh"
+          },
+          "profiles": ["dev"]
+        },
+        {
+          "id": "github-desktop",
+          "name": "GitHub Desktop",
+          "description": "Cliente visual oficial do GitHub para Git",
+          "winget_id": "GitHub.GitHubDesktop",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["dev"]
+        },
+        {
+          "id": "lazygit",
+          "name": "Lazygit",
+          "description": "Interface TUI rápida para comandos Git",
+          "winget_id": "JesseDuffield.lazygit",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "lazygit",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["dev"]
+        },
+        {
+          "id": "docker-desktop",
+          "name": "Docker Desktop",
+          "description": "Plataforma oficial de containers Docker",
+          "winget_id": "Docker.DockerDesktop",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "docker",
+          "linux": {
+            "method": "apt",
+            "package": "docker.io docker-compose-v2",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": "docker.io"
+          },
+          "profiles": ["dev"]
+        },
+        {
+          "id": "podman",
+          "name": "Podman",
+          "description": "Engine de containers rootless compatível com OCI",
+          "winget_id": "RedHat.Podman",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "podman",
+          "linux": {
+            "method": "apt",
+            "package": "podman",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": "podman"
+          },
+          "profiles": []
+        },
+        {
+          "id": "python-312",
+          "name": "Python 3.12",
+          "description": "Interpretador oficial Python série 3.12",
+          "winget_id": "Python.Python.3.12",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "apt",
+            "package": "python3 python3-pip python3-venv",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": "python3"
+          },
+          "profiles": []
+        },
+        {
+          "id": "python-313",
+          "name": "Python 3.13",
+          "description": "Interpretador oficial Python série 3.13",
+          "winget_id": "Python.Python.3.13",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "apt",
+            "package": "python3-full python3-pip",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": "python3-full"
+          },
+          "profiles": ["dev", "ai"]
+        },
+        {
+          "id": "uv",
+          "name": "uv (Astral)",
+          "description": "Gerenciador ultrarrápido de pacotes e ambientes Python em Rust",
+          "winget_id": "astral-sh.uv",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "uv",
+          "linux": {
+            "method": "snap",
+            "package": "astral-uv",
+            "snap_classic": true,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["dev", "ai"]
+        },
+        {
+          "id": "node-lts",
+          "name": "Node.js LTS",
+          "description": "Runtime JavaScript Node.js LTS oficial + npm",
+          "winget_id": "OpenJS.NodeJS.LTS",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "node",
+          "linux": {
+            "method": "apt",
+            "package": "nodejs npm",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": "nodejs"
+          },
+          "profiles": ["dev", "ai"]
+        },
+        {
+          "id": "bun",
+          "name": "Bun",
+          "description": "Runtime, bundler e package manager JavaScript/TypeScript rápido",
+          "winget_id": "Oven-sh.Bun",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "bun",
+          "linux": {
+            "method": "snap",
+            "package": "bun-js",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": []
+        },
+        {
+          "id": "go",
+          "name": "Go",
+          "description": "Linguagem e compilador oficial Go (Golang)",
+          "winget_id": "GoLang.Go",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "go",
+          "linux": {
+            "method": "snap",
+            "package": "go",
+            "snap_classic": true,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["dev"]
+        },
+        {
+          "id": "rustup",
+          "name": "Rustup",
+          "description": "Instalador oficial do toolchain Rust (rustc e cargo)",
+          "winget_id": "Rustlang.Rustup",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "rustup",
+          "linux": {
+            "method": "snap",
+            "package": "rustup",
+            "snap_classic": true,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["dev"]
+        },
+        {
+          "id": "openjdk-21",
+          "name": "OpenJDK 21",
+          "description": "Microsoft Build of OpenJDK 21 LTS",
+          "winget_id": "Microsoft.OpenJDK.21",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "apt",
+            "package": "openjdk-21-jdk",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": "openjdk-21-jdk"
+          },
+          "profiles": ["dev"]
+        },
+        {
+          "id": "dotnet-sdk-8",
+          "name": ".NET SDK 8",
+          "description": "SDK oficial Microsoft .NET 8 LTS",
+          "winget_id": "Microsoft.DotNet.SDK.8",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "apt",
+            "package": "dotnet-sdk-8.0",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": "dotnet-sdk-8.0"
+          },
+          "profiles": ["dev"]
+        },
+        {
+          "id": "dotnet-sdk-9",
+          "name": ".NET SDK 9",
+          "description": "SDK oficial Microsoft .NET 9",
+          "winget_id": "Microsoft.DotNet.SDK.9",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "snap",
+            "package": "dotnet-sdk",
+            "snap_classic": true,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["dev"]
+        },
+        {
+          "id": "cmake",
+          "name": "CMake",
+          "description": "Gerador de builds multiplataforma C/C++",
+          "winget_id": "Kitware.CMake",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "cmake",
+          "linux": {
+            "method": "apt",
+            "package": "cmake",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": "cmake"
+          },
+          "profiles": ["dev"]
+        },
+        {
+          "id": "make",
+          "name": "Make",
+          "description": "Ferramenta clássica GNU Make para automação de builds",
+          "winget_id": "GnuWin32.Make",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "make",
+          "linux": {
+            "method": "apt",
+            "package": "make build-essential",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": "make"
+          },
+          "profiles": ["dev"]
+        },
+        {
+          "id": "dbeaver",
+          "name": "DBeaver",
+          "description": "Cliente universal gratuito para SQL e bancos de dados",
+          "winget_id": "DBeaver.DBeaver.Community",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "snap",
+            "package": "dbeaver-ce",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["dev"]
+        },
+        {
+          "id": "postman",
+          "name": "Postman",
+          "description": "Plataforma para criação, testes e documentação de APIs",
+          "winget_id": "Postman.Postman",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "snap",
+            "package": "postman",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["dev"]
+        },
+        {
+          "id": "insomnia",
+          "name": "Insomnia",
+          "description": "Cliente REST, GraphQL e gRPC open-source da Kong",
+          "winget_id": "Insomnia.Insomnia",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "snap",
+            "package": "insomnia",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": []
+        },
+        {
+          "id": "bruno",
+          "name": "Bruno",
+          "description": "Cliente de APIs offline-first e amigável ao Git",
+          "winget_id": "Bruno.Bruno",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "snap",
+            "package": "bruno",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": []
+        },
+        {
+          "id": "postgresql",
+          "name": "PostgreSQL",
+          "description": "Banco de dados relacional avançado open-source",
+          "winget_id": "PostgreSQL.PostgreSQL.17",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "apt",
+            "package": "postgresql postgresql-contrib",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": "postgresql"
+          },
+          "profiles": ["dev"]
+        },
+        {
+          "id": "sqlite",
+          "name": "SQLite",
+          "description": "CLI oficial do banco de dados SQL embarcado SQLite",
+          "winget_id": "SQLite.SQLite",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "sqlite3",
+          "linux": {
+            "method": "apt",
+            "package": "sqlite3",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": "sqlite3"
+          },
+          "profiles": ["dev"]
+        },
+        {
+          "id": "heidisql",
+          "name": "HeidiSQL",
+          "description": "Cliente leve para MariaDB, MySQL, PostgreSQL e SQL Server",
+          "winget_id": "HeidiSQL.HeidiSQL",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": []
+        },
+        {
+          "id": "ngrok",
+          "name": "Ngrok",
+          "description": "Túneis seguros para expor serviços localhost na internet",
+          "winget_id": "Ngrok.Ngrok",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "ngrok",
+          "linux": {
+            "method": "snap",
+            "package": "ngrok",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": []
+        }
+      ]
+    },
+    {
+      "id": "downloads",
+      "name": "Torrents & Downloads",
+      "items": [
+        {
+          "id": "qbittorrent",
+          "name": "qBittorrent",
+          "description": "Cliente BitTorrent open-source leve e sem anúncios",
+          "winget_id": "qBittorrent.qBittorrent",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "apt",
+            "package": "qbittorrent",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": "qbittorrent"
+          },
+          "profiles": ["essential"]
+        },
+        {
+          "id": "utorrent",
+          "name": "uTorrent",
+          "description": "Cliente oficial µTorrent Web",
+          "winget_id": "BitTorrentLimited.uTorrentWeb",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": []
+        },
+        {
+          "id": "transmission",
+          "name": "Transmission",
+          "description": "Cliente BitTorrent minimalista e rápido",
+          "winget_id": "Transmission.Transmission",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "apt",
+            "package": "transmission-gtk",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": "transmission-gtk"
+          },
+          "profiles": []
+        },
+        {
+          "id": "deluge",
+          "name": "Deluge",
+          "description": "Cliente BitTorrent leve e extensível por plugins",
+          "winget_id": "DelugeTeam.Deluge",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "apt",
+            "package": "deluge",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": "deluge"
+          },
+          "profiles": []
+        },
+        {
+          "id": "free-download-manager",
+          "name": "Free Download Manager",
+          "description": "Gerenciador e acelerador gratuito de downloads e torrents",
+          "winget_id": "SoftDeluxe.FreeDownloadManager",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "deb",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "https://files2.freedownloadmanager.org/6/latest/freedownloadmanager.deb",
+            "dpkg_name": "freedownloadmanager"
+          },
+          "profiles": []
+        },
+        {
+          "id": "jdownloader2",
+          "name": "JDownloader 2",
+          "description": "Gerenciador de downloads em lote com suporte a múltiplos hosts",
+          "winget_id": "AppWork.JDownloader",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": []
+        },
+        {
+          "id": "idm",
+          "name": "Internet Download Manager",
+          "description": "Acelerador clássico de downloads para Windows (IDM)",
+          "winget_id": "Tonec.InternetDownloadManager",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": []
+        },
+        {
+          "id": "yt-dlp",
+          "name": "yt-dlp",
+          "description": "Downloader CLI de vídeo e áudio de milhares de sites",
+          "winget_id": "yt-dlp.yt-dlp",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "yt-dlp",
+          "linux": {
+            "method": "apt",
+            "package": "yt-dlp",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": "yt-dlp"
+          },
+          "profiles": []
+        },
+        {
+          "id": "aria2",
+          "name": "aria2",
+          "description": "Utilitário CLI multi-conexão para HTTP, FTP e BitTorrent",
+          "winget_id": "aria2.aria2",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "aria2c",
+          "linux": {
+            "method": "apt",
+            "package": "aria2",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": "aria2"
+          },
+          "profiles": []
+        }
+      ]
+    },
+    {
+      "id": "multimedia",
+      "name": "Multimídia & Criação",
+      "items": [
+        {
+          "id": "vlc",
+          "name": "VLC",
+          "description": "Reprodutor multimídia universal da VideoLAN",
+          "winget_id": "VideoLAN.VLC",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "apt",
+            "package": "vlc",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": "vlc"
+          },
+          "profiles": ["essential"]
+        },
+        {
+          "id": "mpv",
+          "name": "MPV",
+          "description": "Player minimalista de vídeo acelerado por GPU",
+          "winget_id": "shinchiro.mpv",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "mpv",
+          "linux": {
+            "method": "apt",
+            "package": "mpv",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": "mpv"
+          },
+          "profiles": []
+        },
+        {
+          "id": "klite-full",
+          "name": "K-Lite Codec Pack Full",
+          "description": "Pacote completo de codecs DirectShow + Media Player Classic",
+          "winget_id": "CodecGuide.K-LiteCodecPack.Full",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["essential"]
+        },
+        {
+          "id": "obs-studio",
+          "name": "OBS Studio",
+          "description": "Software oficial para gravação de tela e transmissão ao vivo",
+          "winget_id": "OBSProject.OBSStudio",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "apt",
+            "package": "obs-studio",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": "obs-studio"
+          },
+          "profiles": ["gamer"]
+        },
+        {
+          "id": "spotify",
+          "name": "Spotify",
+          "description": "Cliente oficial de streaming de música e podcasts",
+          "winget_id": "Spotify.Spotify",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "snap",
+            "package": "spotify",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["gamer"]
+        },
+        {
+          "id": "audacity",
+          "name": "Audacity",
+          "description": "Editor e gravador de áudio multipista open-source",
+          "winget_id": "Audacity.Audacity",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "apt",
+            "package": "audacity",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": "audacity"
+          },
+          "profiles": []
+        },
+        {
+          "id": "handbrake",
+          "name": "HandBrake",
+          "description": "Transcodificador de vídeo open-source",
+          "winget_id": "HandBrake.HandBrake",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "apt",
+            "package": "handbrake",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": "handbrake"
+          },
+          "profiles": []
+        },
+        {
+          "id": "ffmpeg",
+          "name": "FFmpeg",
+          "description": "Framework completo de processamento de áudio e vídeo em CLI",
+          "winget_id": "Gyan.FFmpeg",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "ffmpeg",
+          "linux": {
+            "method": "apt",
+            "package": "ffmpeg",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": "ffmpeg"
+          },
+          "profiles": ["dev"]
+        },
+        {
+          "id": "gimp",
+          "name": "GIMP",
+          "description": "Editor de imagens e manipulação fotográfica GNU",
+          "winget_id": "GIMP.GIMP.3",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "apt",
+            "package": "gimp",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": "gimp"
+          },
+          "profiles": []
+        },
+        {
+          "id": "inkscape",
+          "name": "Inkscape",
+          "description": "Editor profissional de gráficos vetoriais SVG",
+          "winget_id": "Inkscape.Inkscape",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "apt",
+            "package": "inkscape",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": "inkscape"
+          },
+          "profiles": []
+        },
+        {
+          "id": "blender",
+          "name": "Blender",
+          "description": "Suíte completa 3D para modelagem, animação e renderização",
+          "winget_id": "BlenderFoundation.Blender",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "snap",
+            "package": "blender",
+            "snap_classic": true,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": []
+        },
+        {
+          "id": "krita",
+          "name": "Krita",
+          "description": "Software de pintura digital e ilustração open-source",
+          "winget_id": "KDE.Krita",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "apt",
+            "package": "krita",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": "krita"
+          },
+          "profiles": []
+        },
+        {
+          "id": "sharex",
+          "name": "ShareX",
+          "description": "Captura de tela, gravação de GIF e produtividade no Windows",
+          "winget_id": "ShareX.ShareX",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["essential"]
+        }
+      ]
+    },
+    {
+      "id": "utilities",
+      "name": "Utilitários & Prod.",
+      "items": [
+        {
+          "id": "7zip",
+          "name": "7-Zip",
+          "description": "Compactador de arquivos open-source de alta taxa de compressão",
+          "winget_id": "7zip.7zip",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "apt",
+            "package": "7zip",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": "7zip"
+          },
+          "profiles": ["essential", "dev"]
+        },
+        {
+          "id": "nanazip",
+          "name": "NanaZip",
+          "description": "Fork moderno do 7-Zip integrado ao menu de contexto do Windows 11",
+          "winget_id": "M2Team.NanaZip",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": []
+        },
+        {
+          "id": "winrar",
+          "name": "WinRAR",
+          "description": "Compactador clássico com suporte nativo a RAR e ZIP",
+          "winget_id": "RARLab.WinRAR",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": []
+        },
+        {
+          "id": "powertoys",
+          "name": "PowerToys",
+          "description": "Conjunto oficial da Microsoft de utilitários avançados para Windows",
+          "winget_id": "Microsoft.PowerToys",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["essential", "dev"]
+        },
+        {
+          "id": "everything",
+          "name": "Everything",
+          "description": "Busca instantânea de arquivos e pastas no NTFS",
+          "winget_id": "voidtools.Everything",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["essential"]
+        },
+        {
+          "id": "wiztree",
+          "name": "WizTree",
+          "description": "Analisador ultrarrápido de espaço em disco",
+          "winget_id": "AntibodySoftware.WizTree",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["essential"]
+        },
+        {
+          "id": "rufus",
+          "name": "Rufus",
+          "description": "Utilitário oficial para criar pendrives bootáveis USB",
+          "winget_id": "Rufus.Rufus",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": []
+        },
+        {
+          "id": "ventoy",
+          "name": "Ventoy",
+          "description": "Ferramenta multiboot para colocar várias ISOs em um único pendrive",
+          "winget_id": "Ventoy.Ventoy",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": []
+        },
+        {
+          "id": "bleachbit",
+          "name": "BleachBit",
+          "description": "Limpeza segura de cache, temporários e rastros do sistema",
+          "winget_id": "BleachBit.BleachBit",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "apt",
+            "package": "bleachbit",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": "bleachbit"
+          },
+          "profiles": []
+        },
+        {
+          "id": "bcu",
+          "name": "Bulk Crap Uninstaller",
+          "description": "Desinstalador em lote open-source com limpeza de resíduos",
+          "winget_id": "Klocman.BulkCrapUninstaller",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": []
+        },
+        {
+          "id": "notion",
+          "name": "Notion",
+          "description": "Workspace conectado para notas, wikis e projetos",
+          "winget_id": "Notion.Notion",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": []
+        },
+        {
+          "id": "obsidian",
+          "name": "Obsidian",
+          "description": "Base de conhecimento local em Markdown com grafo de links",
+          "winget_id": "Obsidian.Obsidian",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "snap",
+            "package": "obsidian",
+            "snap_classic": true,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["ai"]
+        },
+        {
+          "id": "libreoffice",
+          "name": "LibreOffice",
+          "description": "Suíte de escritório gratuita e open-source",
+          "winget_id": "TheDocumentFoundation.LibreOffice",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "apt",
+            "package": "libreoffice",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": "libreoffice"
+          },
+          "profiles": ["essential"]
+        },
+        {
+          "id": "sumatrapdf",
+          "name": "SumatraPDF",
+          "description": "Leitor ultraleve de PDF, EPUB, MOBI e CBZ para Windows",
+          "winget_id": "SumatraPDF.SumatraPDF",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": ["essential"]
+        },
+        {
+          "id": "bitwarden",
+          "name": "Bitwarden",
+          "description": "Gerenciador de senhas open-source com sincronização criptografada",
+          "winget_id": "Bitwarden.Bitwarden",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "snap",
+            "package": "bitwarden",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": []
+        },
+        {
+          "id": "protonvpn",
+          "name": "ProtonVPN",
+          "description": "Cliente oficial VPN focado em privacidade da Proton",
+          "winget_id": "Proton.ProtonVPN",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": []
+        },
+        {
+          "id": "tailscale",
+          "name": "Tailscale",
+          "description": "Rede mesh VPN zero-config baseada em WireGuard",
+          "winget_id": "Tailscale.Tailscale",
+          "winget_source": "",
+          "win_npm_pkg": "",
+          "bin_check": "",
+          "linux": {
+            "method": "",
+            "package": "",
+            "snap_classic": false,
+            "deb_url": "",
+            "dpkg_name": ""
+          },
+          "profiles": []
+        }
+      ]
+    }
+  ]
+}
