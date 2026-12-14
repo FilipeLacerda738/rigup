@@ -6,7 +6,6 @@ import (
 	"runtime"
 	"strings"
 	"time"
-	"unicode/utf8"
 
 	"github.com/charmbracelet/bubbles/progress"
 	"github.com/charmbracelet/bubbles/textinput"
@@ -22,6 +21,10 @@ const (
 	viewInstalling
 	viewSummary
 )
+
+const maxLogBufferLines = 2000
+
+var spinnerFrames = []string{"⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"}
 
 type gridEntry struct {
 	categoryName string
@@ -45,6 +48,8 @@ type detectedInstalledMsg struct {
 	installed map[string]bool
 }
 
+type installTickMsg struct{}
+
 var (
 	colorPrimary = lipgloss.Color("39")  // Cyan-blue
 	colorAccent  = lipgloss.Color("205") // Magenta
@@ -54,6 +59,7 @@ var (
 	colorMuted   = lipgloss.Color("243") // Gray
 	colorBorder  = lipgloss.Color("238") // Dark gray
 	colorWhite   = lipgloss.Color("255")
+	colorCursorBg = lipgloss.Color("237")
 
 	styleHeaderBox = lipgloss.NewStyle().
 			Border(lipgloss.RoundedBorder()).
@@ -83,7 +89,7 @@ var (
 	styleSelectedMark = lipgloss.NewStyle().Bold(true).Foreground(colorGreen)
 	styleInstalledTag = lipgloss.NewStyle().Foreground(colorGreen)
 	styleWinOnlyTag   = lipgloss.NewStyle().Foreground(colorMuted)
-	styleCursorItem   = lipgloss.NewStyle().Bold(true).Foreground(colorWhite).Background(lipgloss.Color("237"))
+	styleCursorBase   = lipgloss.NewStyle().Background(colorCursorBg)
 	styleMuted        = lipgloss.NewStyle().Foreground(colorMuted)
 	styleWarn         = lipgloss.NewStyle().Foreground(colorYellow)
 	styleErr          = lipgloss.NewStyle().Bold(true).Foreground(colorRed)
@@ -116,13 +122,17 @@ type Model struct {
 	searching   bool
 	searchQuery string
 
-	progress      progress.Model
-	logViewport   viewport.Model
-	logLines      []string
-	queue         []queueEntry
-	currentIdx    int
-	installEvents chan tea.Msg
-	installCancel context.CancelFunc
+	progress         progress.Model
+	logViewport      viewport.Model
+	logLines         []string
+	queue            []queueEntry
+	currentIdx       int
+	queueScroll      int
+	spinnerFrame     int
+	installStartedAt time.Time
+	canceling        bool
+	installEvents    chan tea.Msg
+	installCancel    context.CancelFunc
 }
 
 // NewModel creates an initialized Bubble Tea TUI model.
@@ -209,6 +219,9 @@ func detectInstalledCmd(cat *Catalog) tea.Cmd {
 }
 
 func waitForInstallEvent(events <-chan tea.Msg) tea.Cmd {
+	if events == nil {
+		return nil
+	}
 	return func() tea.Msg {
 		msg, ok := <-events
 		if !ok {
@@ -216,6 +229,12 @@ func waitForInstallEvent(events <-chan tea.Msg) tea.Cmd {
 		}
 		return msg
 	}
+}
+
+func installTickCmd() tea.Cmd {
+	return tea.Tick(250*time.Millisecond, func(time.Time) tea.Msg {
+		return installTickMsg{}
+	})
 }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
@@ -239,11 +258,25 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.detectingApps = true
 			return m, detectInstalledCmd(m.catalog)
 		}
+		if !msg.ok {
+			m.setStatus(msg.status, true)
+		}
 		return m, nil
 
 	case detectedInstalledMsg:
-		m.installed = msg.installed
+		for id, ok := range msg.installed {
+			if ok {
+				m.installed[id] = true
+			}
+		}
 		m.detectingApps = false
+		return m, nil
+
+	case installTickMsg:
+		if m.mode == viewInstalling {
+			m.spinnerFrame = (m.spinnerFrame + 1) % len(spinnerFrames)
+			return m, installTickCmd()
+		}
 		return m, nil
 
 	case installItemStartMsg:
@@ -252,17 +285,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.queue[msg.index].status = StatusInstalling
 			m.appendLog(fmt.Sprintf("=== [%d/%d] Instalando %s ===", msg.index+1, len(m.queue), msg.item.Name))
 		}
-		if m.installEvents != nil {
-			return m, waitForInstallEvent(m.installEvents)
-		}
-		return m, nil
+		return m, waitForInstallEvent(m.installEvents)
 
 	case installLogLineMsg:
 		m.appendLog(msg.line)
-		if m.installEvents != nil {
-			return m, waitForInstallEvent(m.installEvents)
-		}
-		return m, nil
+		return m, waitForInstallEvent(m.installEvents)
 
 	case installItemDoneMsg:
 		if msg.index >= 0 && msg.index < len(m.queue) {
@@ -277,20 +304,29 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.appendLog(fmt.Sprintf("CONCLUÍDO: %s", msg.item.Name))
 			}
 		}
-		if m.installEvents != nil {
-			return m, waitForInstallEvent(m.installEvents)
-		}
-		return m, nil
+		return m, waitForInstallEvent(m.installEvents)
 
 	case installBatchDoneMsg:
 		m.mode = viewSummary
+		m.canceling = false
 		m.installEvents = nil
 		if m.installCancel != nil {
 			m.installCancel()
 			m.installCancel = nil
 		}
 		okCount, errCount := m.summaryCounts()
-		m.appendLog(fmt.Sprintf("=== Finalizado: %d concluído(s), %d erro(s) ===", okCount, errCount))
+		elapsed := ""
+		if !m.installStartedAt.IsZero() {
+			elapsed = fmt.Sprintf(" em %s", formatDuration(time.Since(m.installStartedAt)))
+		}
+		m.appendLog(fmt.Sprintf("=== Finalizado%s: %d concluído(s), %d erro(s) ===", elapsed, okCount, errCount))
+		if errCount > 0 {
+			for _, q := range m.queue {
+				if q.status == StatusError {
+					m.appendLog(fmt.Sprintf("ERRO [%s]: %s", q.item.Name, q.errMsg))
+				}
+			}
+		}
 		return m, nil
 
 	case tea.KeyMsg:
@@ -402,10 +438,7 @@ func (m Model) updateBrowse(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.moveCursorHorizontal(-1)
 		return m, nil
 
-	case "right", "l":
-		if key == "l" {
-			return m.handleLoadSelection(), nil
-		}
+	case "right":
 		m.moveCursorHorizontal(1)
 		return m, nil
 
@@ -455,16 +488,21 @@ func (m Model) updateBrowse(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		}
 		return m, nil
 
-	case "L":
+	case "l", "L":
 		return m.handleLoadSelection(), nil
 
 	case "enter":
+		if !m.pmReady {
+			m.setStatus("Aguarde o gerenciador de pacotes ficar pronto ("+m.pmStatus+")", true)
+			return m, nil
+		}
 		queue := OrderInstallQueue(m.catalog, m.selected)
 		if len(queue) == 0 {
 			m.setStatus("Selecione pelo menos 1 aplicativo antes de pressionar Enter", true)
 			return m, nil
 		}
-		return m.startInstallQueue(queue), waitForInstallEvent(m.installEvents)
+		next := m.startInstallQueue(queue)
+		return next, tea.Batch(waitForInstallEvent(next.installEvents), installTickCmd())
 	}
 
 	return m, nil
@@ -487,11 +525,19 @@ func (m Model) updateInstalling(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case "up", "down", "pgup", "pgdown":
 		m.logViewport, cmd = m.logViewport.Update(msg)
 		return m, cmd
-	case "q":
-		if m.installCancel != nil {
+	case "home", "g":
+		m.logViewport.GotoTop()
+		return m, nil
+	case "end", "G":
+		m.logViewport.GotoBottom()
+		return m, nil
+	case "esc":
+		if !m.canceling && m.installCancel != nil {
+			m.canceling = true
+			m.appendLog("=== Cancelando instalações restantes (aguardando encerramento)... ===")
 			m.installCancel()
 		}
-		return m, tea.Quit
+		return m, nil
 	}
 	return m, nil
 }
@@ -515,18 +561,43 @@ func (m Model) updateSummary(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		next := m.startInstallQueue(failed)
-		return next, waitForInstallEvent(next.installEvents)
+		return next, tea.Batch(waitForInstallEvent(next.installEvents), installTickCmd())
 	case "up", "down", "pgup", "pgdown":
 		var cmd tea.Cmd
 		m.logViewport, cmd = m.logViewport.Update(msg)
 		return m, cmd
+	case "home", "g":
+		m.logViewport.GotoTop()
+		return m, nil
+	case "end", "G":
+		m.logViewport.GotoBottom()
+		return m, nil
+	case "left", "[":
+		if m.queueScroll > 0 {
+			m.queueScroll--
+		}
+		return m, nil
+	case "right", "]":
+		if m.queueScroll < maxInt(0, len(m.queue)-1) {
+			m.queueScroll++
+		}
+		return m, nil
 	}
 	return m, nil
 }
 
 func (m Model) startInstallQueue(items []AppItem) Model {
+	if m.installCancel != nil {
+		m.installCancel()
+		m.installCancel = nil
+	}
+
 	m.mode = viewInstalling
 	m.currentIdx = 0
+	m.queueScroll = 0
+	m.spinnerFrame = 0
+	m.canceling = false
+	m.installStartedAt = time.Now()
 	m.logLines = nil
 	m.queue = make([]queueEntry, len(items))
 	for i, it := range items {
@@ -534,10 +605,11 @@ func (m Model) startInstallQueue(items []AppItem) Model {
 	}
 	m.resizeComponents()
 	m.logViewport.SetContent("")
+	m.logViewport.GotoTop()
 
 	ctx, cancel := context.WithCancel(context.Background())
 	m.installCancel = cancel
-	events := make(chan tea.Msg, 128)
+	events := make(chan tea.Msg, 512)
 	m.installEvents = events
 
 	go RunInstallBatch(ctx, items, events)
@@ -545,12 +617,72 @@ func (m Model) startInstallQueue(items []AppItem) Model {
 }
 
 func (m *Model) appendLog(line string) {
+	wasAtBottom := m.logViewport.AtBottom() || m.logViewport.TotalLineCount() <= m.logViewport.Height
 	m.logLines = append(m.logLines, line)
-	if len(m.logLines) > 500 {
-		m.logLines = m.logLines[len(m.logLines)-500:]
+	if len(m.logLines) > maxLogBufferLines {
+		m.logLines = m.logLines[len(m.logLines)-maxLogBufferLines:]
 	}
-	m.logViewport.SetContent(strings.Join(m.logLines, "\n"))
-	m.logViewport.GotoBottom()
+	m.refreshLogViewport(wasAtBottom)
+}
+
+func (m *Model) refreshLogViewport(keepBottom bool) {
+	wrapW := m.logViewport.Width
+	if wrapW < 20 {
+		wrapW = 20
+	}
+	rendered := make([]string, 0, len(m.logLines))
+	for _, raw := range m.logLines {
+		for _, wrapped := range wrapRunes(raw, wrapW) {
+			rendered = append(rendered, styleLogLine(wrapped))
+		}
+	}
+	m.logViewport.SetContent(strings.Join(rendered, "\n"))
+	if keepBottom {
+		m.logViewport.GotoBottom()
+	}
+}
+
+func styleLogLine(line string) string {
+	switch {
+	case strings.HasPrefix(line, "==="):
+		return styleTitle.Render(line)
+	case strings.HasPrefix(line, "CONCLUÍDO:"):
+		return styleOk.Render(line)
+	case strings.HasPrefix(line, "ERRO"):
+		return styleErr.Render(line)
+	case strings.HasPrefix(line, "Otimização"), strings.HasPrefix(line, "Log salvo em:"):
+		return styleWarn.Render(line)
+	default:
+		return line
+	}
+}
+
+func wrapRunes(s string, width int) []string {
+	if width <= 0 {
+		return []string{s}
+	}
+	runes := []rune(s)
+	if len(runes) <= width {
+		return []string{s}
+	}
+	var out []string
+	for len(runes) > width {
+		splitAt := width
+		// Prefer breaking on whitespace when possible near the end of the line.
+		for i := width; i > width/2; i-- {
+			if runes[i-1] == ' ' {
+				splitAt = i
+				break
+			}
+		}
+		chunk := strings.TrimRight(string(runes[:splitAt]), " ")
+		out = append(out, chunk)
+		runes = []rune(strings.TrimLeft(string(runes[splitAt:]), " "))
+	}
+	if len(runes) > 0 {
+		out = append(out, string(runes))
+	}
+	return out
 }
 
 func (m *Model) setStatus(msg string, isErr bool) {
@@ -624,9 +756,11 @@ func (m Model) visibleEntries() []gridEntry {
 		for _, cat := range m.catalog.Categories {
 			for _, item := range cat.Items {
 				if strings.Contains(strings.ToLower(item.Name), q) ||
+					strings.Contains(strings.ToLower(item.ID), q) ||
 					strings.Contains(strings.ToLower(cat.Name), q) ||
 					strings.Contains(strings.ToLower(item.Description), q) ||
 					strings.Contains(strings.ToLower(item.WingetID), q) ||
+					strings.Contains(strings.ToLower(item.WinNpmPkg), q) ||
 					strings.Contains(strings.ToLower(item.Linux.Package), q) {
 					out = append(out, gridEntry{categoryName: cat.Name, item: item})
 				}
@@ -653,10 +787,23 @@ func (m Model) gridCols() int {
 	return 1
 }
 
+func (m Model) tabLineCount() int {
+	tabsStr := m.renderTabs()
+	if tabsStr == "" {
+		return 1
+	}
+	return strings.Count(tabsStr, "\n") + 1
+}
+
 func (m Model) gridVisibleRows() int {
-	rows := m.height - 17
-	if rows < 6 {
-		rows = 6
+	// Chrome lines: header(4) + tabs(tabLines) + search(0/1) + grid borders(2) + scroll indicators(2) + detail(4) + footer(2)
+	overhead := 14 + m.tabLineCount()
+	if m.searching || m.searchQuery != "" {
+		overhead++
+	}
+	rows := m.height - overhead
+	if rows < 4 {
+		rows = 4
 	}
 	return rows
 }
@@ -714,8 +861,38 @@ func (m *Model) ensureCursorVisible() {
 	}
 }
 
+func (m Model) installLayoutDims() (sideBySide bool, qW, lW, queueH, logW, logH int) {
+	headerW := maxInt(60, m.width-2)
+	if m.width >= 104 {
+		sideBySide = true
+		qW = (m.width * 40 / 100) - 2
+		if qW < 34 {
+			qW = 34
+		}
+		lW = m.width - qW - 5
+		if lW < 40 {
+			lW = 40
+		}
+		// Total screen height: header(4) + panel border(2) + title(1) + content(queueH) + footer(1) = queueH + 8
+		queueH = maxInt(6, m.height-9)
+		logH = queueH
+		logW = maxInt(26, lW-4)
+		return
+	}
+
+	sideBySide = false
+	qW = headerW
+	lW = headerW
+	// Stacked: header(4) + qPanel(border 2 + title 1 + queueH) + lPanel(border 2 + title 1 + logH) + footer(1) = queueH + logH + 11
+	avail := maxInt(10, m.height-11)
+	queueH = maxInt(4, avail*40/100)
+	logH = maxInt(5, avail-queueH)
+	logW = maxInt(26, lW-4)
+	return
+}
+
 func (m *Model) resizeComponents() {
-	progW := m.width - 10
+	progW := m.width - 14
 	if progW < 20 {
 		progW = 20
 	}
@@ -724,20 +901,13 @@ func (m *Model) resizeComponents() {
 	}
 	m.progress.Width = progW
 
-	logW := m.width - 6
-	logH := m.height - 16
-	if m.width >= 104 {
-		logW = (m.width * 55 / 100) - 4
-		logH = m.height - 12
-	}
-	if logW < 30 {
-		logW = 30
-	}
-	if logH < 6 {
-		logH = 6
-	}
+	_, _, _, _, logW, logH := m.installLayoutDims()
+	wasAtBottom := m.logViewport.AtBottom() || m.logViewport.TotalLineCount() <= m.logViewport.Height
 	m.logViewport.Width = logW
 	m.logViewport.Height = logH
+	if len(m.logLines) > 0 {
+		m.refreshLogViewport(wasAtBottom)
+	}
 	m.searchInput.Width = minInt(56, maxInt(24, m.width-26))
 }
 
@@ -751,6 +921,16 @@ func (m Model) summaryCounts() (done int, failed int) {
 		}
 	}
 	return done, failed
+}
+
+func (m Model) activeInstallingCount() int {
+	n := 0
+	for _, q := range m.queue {
+		if q.status == StatusInstalling {
+			n++
+		}
+	}
+	return n
 }
 
 // View renders the TUI screen.
@@ -829,7 +1009,6 @@ func (m Model) renderHeader() string {
 }
 
 func (m Model) renderTabs() string {
-	var tabs []string
 	maxW := maxInt(60, m.width-2)
 	curLineW := 0
 	var lines []string
@@ -862,9 +1041,7 @@ func (m Model) renderTabs() string {
 		}
 		curLine = append(curLine, rendered)
 		curLineW += w
-		tabs = append(tabs, rendered)
 	}
-	_ = tabs
 	if len(curLine) > 0 {
 		lines = append(lines, strings.Join(curLine, " "))
 	}
@@ -939,18 +1116,16 @@ func (m Model) renderGridCell(entry gridEntry, isCursor bool, colW int) string {
 		check = "[x]"
 	}
 
-	tag := ""
 	tagPlain := ""
 	if !supported {
 		tagPlain = " [Apenas Windows]"
-		tag = styleWinOnlyTag.Render(tagPlain)
 	} else if m.installed[item.ID] {
 		tagPlain = " [Instalado]"
-		tag = styleInstalledTag.Render(tagPlain)
 	}
 
-	prefixLen := 2 + 3 + 1 // cursor + check + space
-	maxNameLen := colW - prefixLen - utf8.RuneCountInString(tagPlain)
+	prefixW := lipgloss.Width(cursorGlyph) + lipgloss.Width(check) + 1
+	tagW := lipgloss.Width(tagPlain)
+	maxNameLen := colW - prefixW - tagW
 	if maxNameLen < 10 {
 		maxNameLen = 10
 	}
@@ -961,30 +1136,50 @@ func (m Model) renderGridCell(entry gridEntry, isCursor bool, colW int) string {
 	}
 	nameDisplay = truncateRunes(nameDisplay, maxNameLen)
 
-	padLen := colW - prefixLen - utf8.RuneCountInString(nameDisplay) - utf8.RuneCountInString(tagPlain)
+	padLen := colW - prefixW - lipgloss.Width(nameDisplay) - tagW
 	if padLen < 0 {
 		padLen = 0
 	}
+	padStr := strings.Repeat(" ", padLen)
 
-	checkStyled := check
-	if m.selected[item.ID] && supported {
-		checkStyled = styleSelectedMark.Render(check)
-	} else if !supported {
-		checkStyled = styleMuted.Render(check)
-	}
+	// Build each styled segment with consistent cursor background so ANSI resets never break the highlight bar.
+	cursorStyle := lipgloss.NewStyle()
+	checkStyle := lipgloss.NewStyle()
+	spaceStyle := lipgloss.NewStyle()
+	nameStyle := lipgloss.NewStyle()
+	padStyle := lipgloss.NewStyle()
+	tagStyle := lipgloss.NewStyle()
 
-	nameStyled := nameDisplay
-	if !supported {
-		nameStyled = styleMuted.Render(nameDisplay)
-	} else if isCursor {
-		nameStyled = lipgloss.NewStyle().Bold(true).Foreground(colorWhite).Render(nameDisplay)
-	}
-
-	line := cursorGlyph + checkStyled + " " + nameStyled + strings.Repeat(" ", padLen) + tag
 	if isCursor {
-		return styleCursorItem.Render(line)
+		cursorStyle = styleCursorBase.Bold(true).Foreground(colorPrimary)
+		checkStyle = styleCursorBase
+		spaceStyle = styleCursorBase
+		nameStyle = styleCursorBase.Bold(true).Foreground(colorWhite)
+		padStyle = styleCursorBase
+		tagStyle = styleCursorBase
 	}
-	return line
+
+	if m.selected[item.ID] && supported {
+		checkStyle = checkStyle.Bold(true).Foreground(colorGreen)
+	} else if !supported {
+		checkStyle = checkStyle.Foreground(colorMuted)
+	} else if isCursor {
+		checkStyle = checkStyle.Foreground(colorWhite)
+	}
+
+	if !supported {
+		nameStyle = nameStyle.Bold(false).Foreground(colorMuted)
+		tagStyle = tagStyle.Foreground(colorMuted)
+	} else if tagPlain != "" {
+		tagStyle = tagStyle.Foreground(colorGreen)
+	}
+
+	return cursorStyle.Render(cursorGlyph) +
+		checkStyle.Render(check) +
+		spaceStyle.Render(" ") +
+		nameStyle.Render(nameDisplay) +
+		padStyle.Render(padStr) +
+		tagStyle.Render(tagPlain)
 }
 
 func (m Model) renderDetailStrip() string {
@@ -1040,8 +1235,22 @@ func (m Model) renderInstallView() string {
 
 	title := "Instalação em Lote"
 	subtitle := ""
-	if m.mode == viewInstalling && m.currentIdx >= 0 && m.currentIdx < total {
-		subtitle = fmt.Sprintf("Item atual (%d/%d): %s", m.currentIdx+1, total, m.queue[m.currentIdx].item.Name)
+	if m.mode == viewInstalling {
+		spin := spinnerFrames[m.spinnerFrame%len(spinnerFrames)]
+		elapsed := ""
+		if !m.installStartedAt.IsZero() {
+			elapsed = " • " + formatDuration(time.Since(m.installStartedAt))
+		}
+		active := m.activeInstallingCount()
+		if m.canceling {
+			subtitle = fmt.Sprintf("%s Cancelando...%s", spin, elapsed)
+		} else if active > 1 {
+			subtitle = fmt.Sprintf("%s %d apps em paralelo (%d/%d concluídos)%s", spin, active, completed, total, elapsed)
+		} else if m.currentIdx >= 0 && m.currentIdx < total {
+			subtitle = fmt.Sprintf("%s Item atual (%d/%d): %s%s", spin, m.currentIdx+1, total, m.queue[m.currentIdx].item.Name, elapsed)
+		} else {
+			subtitle = fmt.Sprintf("%s Preparando fila...%s", spin, elapsed)
+		}
 	} else if m.mode == viewSummary {
 		title = "Resumo da Instalação"
 		subtitle = fmt.Sprintf("Concluídos ✓: %d  |  Falhas ✗: %d  |  Total: %d", doneCount, errCount, total)
@@ -1057,18 +1266,29 @@ func (m Model) renderInstallView() string {
 		),
 	)
 
-	var queueLines []string
-	queueH := maxInt(6, m.height-12)
-	if m.width < 104 {
-		queueH = maxInt(5, (m.height-14)/2)
-	}
+	sideBySide, qW, lW, queueH, _, _ := m.installLayoutDims()
 
 	startQ := 0
-	if m.currentIdx >= queueH {
+	if m.mode == viewSummary {
+		maxStart := maxInt(0, len(m.queue)-queueH)
+		startQ = minInt(m.queueScroll, maxStart)
+	} else if m.currentIdx >= queueH {
 		startQ = m.currentIdx - queueH + 2
+	}
+	if startQ < 0 {
+		startQ = 0
 	}
 	endQ := minInt(len(m.queue), startQ+queueH)
 
+	innerQW := maxInt(24, qW-4)
+	statusColW := 15 // enough for "⠋ Instalando..." / "Concluído ✓"
+	nameColW := innerQW - 5 - statusColW
+	if nameColW < 10 {
+		nameColW = 10
+	}
+
+	spin := spinnerFrames[m.spinnerFrame%len(spinnerFrames)]
+	var queueLines []string
 	for i := startQ; i < endQ; i++ {
 		q := m.queue[i]
 		var st string
@@ -1076,40 +1296,76 @@ func (m Model) renderInstallView() string {
 		case StatusWaiting:
 			st = styleMuted.Render(q.status.Label())
 		case StatusInstalling:
-			st = styleWarn.Render(q.status.Label())
+			st = styleWarn.Render(spin + " " + q.status.Label())
 		case StatusDone:
 			st = styleOk.Render(q.status.Label())
 		case StatusError:
 			st = styleErr.Render(q.status.Label())
 		}
-		queueLines = append(queueLines, fmt.Sprintf("%2d. %-26s %s", i+1, truncateRunes(q.item.Name, 26), st))
+		nameStr := truncateRunes(q.item.Name, nameColW)
+		pad := nameColW - lipgloss.Width(nameStr)
+		if pad < 0 {
+			pad = 0
+		}
+		queueLines = append(queueLines, fmt.Sprintf("%2d. %s%s %s", i+1, nameStr, strings.Repeat(" ", pad), st))
+	}
+
+	queueHeader := "Fila de Instalação"
+	if len(m.queue) > queueH {
+		queueHeader = fmt.Sprintf("Fila de Instalação (%d–%d de %d)", startQ+1, endQ, len(m.queue))
+	}
+
+	logHeader := "Log em Tempo Real"
+	if len(m.logLines) == 0 {
+		logHeader += " (aguardando saída...)"
+	} else if m.logViewport.AtBottom() {
+		logHeader += " (ao vivo)"
+	} else {
+		logHeader += fmt.Sprintf(" (%d%%)", int(m.logViewport.ScrollPercent()*100))
 	}
 
 	var body string
-	if m.width >= 104 {
-		qW := (m.width * 42 / 100) - 2
-		lW := m.width - qW - 4
-		qPanel := stylePanelBox.Width(qW).Height(queueH + 2).Render("Fila de Instalação\n" + strings.Join(queueLines, "\n"))
-		lPanel := stylePanelBox.Width(lW).Height(queueH + 2).Render("Log em Tempo Real\n" + m.logViewport.View())
+	if sideBySide {
+		qPanel := stylePanelBox.Width(qW).Height(queueH + 1).Render(
+			styleTitle.Render(queueHeader) + "\n" + strings.Join(queueLines, "\n"),
+		)
+		lPanel := stylePanelBox.Width(lW).Height(queueH + 1).Render(
+			styleTitle.Render(logHeader) + "\n" + m.logViewport.View(),
+		)
 		body = lipgloss.JoinHorizontal(lipgloss.Top, qPanel, " ", lPanel)
 	} else {
-		qPanel := stylePanelBox.Width(headerW).Render("Fila de Instalação\n" + strings.Join(queueLines, "\n"))
-		lPanel := stylePanelBox.Width(headerW).Render("Log em Tempo Real\n" + m.logViewport.View())
+		qPanel := stylePanelBox.Width(qW).Render(
+			styleTitle.Render(queueHeader) + "\n" + strings.Join(queueLines, "\n"),
+		)
+		lPanel := stylePanelBox.Width(lW).Render(
+			styleTitle.Render(logHeader) + "\n" + m.logViewport.View(),
+		)
 		body = qPanel + "\n" + lPanel
 	}
 
 	var footer string
 	if m.mode == viewInstalling {
-		footer = styleFooter.Render(" ↑↓/PgUp/PgDn Rolar Log  •  Ctrl+C Cancelar e Sair")
+		footer = styleFooter.Render(" ↑↓/PgUp/PgDn Rolar Log  •  G Fim  •  Esc Cancelar Fila  •  Ctrl+C Sair")
 	} else {
 		retryHint := ""
 		if errCount > 0 {
 			retryHint = "R Tentar Novamente Falhas  •  "
 		}
-		footer = styleFooter.Render(" " + retryHint + "B/Esc Voltar ao Catálogo  •  ↑↓/PgUp/PgDn Rolar Log  •  Q Sair")
+		queueHint := ""
+		if len(m.queue) > queueH {
+			queueHint = "←→ Rolar Fila  •  "
+		}
+		footer = styleFooter.Render(" " + retryHint + "B/Esc Voltar ao Catálogo  •  " + queueHint + "↑↓/PgUp/PgDn Rolar Log  •  Q Sair")
 	}
 
 	return header + "\n" + body + "\n" + footer
+}
+
+func formatDuration(d time.Duration) string {
+	d = d.Round(time.Second)
+	m := int(d.Minutes())
+	s := int(d.Seconds()) % 60
+	return fmt.Sprintf("%02d:%02d", m, s)
 }
 
 func truncateRunes(s string, maxLen int) string {

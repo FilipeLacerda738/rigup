@@ -655,8 +655,8 @@
           "id": "nvidia-app",
           "name": "NVIDIA App",
           "description": "Painel unificado oficial da NVIDIA para drivers GeForce",
-          "winget_id": "Nvidia.NvidiaApp",
-          "winget_source": "",
+          "winget_id": "XP8CLZL93F5Z4P",
+          "winget_source": "msstore",
           "win_npm_pkg": "",
           "bin_check": "",
           "linux": {

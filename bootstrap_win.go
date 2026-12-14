@@ -102,7 +102,7 @@ func BootstrapWinget(ctx context.Context, logFn func(string)) (string, error) {
 
 	bundlePath := filepath.Join(tmpDir, msixBundleName)
 	emit(fmt.Sprintf("Baixando %s (%s)...", msixBundleName, rel.TagName))
-	if err := downloadFile(ctx, msixBundleURL, bundlePath); err != nil {
+	if err := downloadFile(ctx, msixBundleURL, bundlePath, emit); err != nil {
 		return "", fmt.Errorf("falha ao baixar %s: %w", msixBundleName, err)
 	}
 
@@ -113,7 +113,7 @@ func BootstrapWinget(ctx context.Context, logFn func(string)) (string, error) {
 		}
 		emit("Tentando novamente com dependências oficiais (DesktopAppInstaller_Dependencies.zip)...")
 		depsZipPath := filepath.Join(tmpDir, "DesktopAppInstaller_Dependencies.zip")
-		if dlErr := downloadFile(ctx, depsZipURL, depsZipPath); dlErr != nil {
+		if dlErr := downloadFile(ctx, depsZipURL, depsZipPath, emit); dlErr != nil {
 			return "", fmt.Errorf("falha no Add-AppxPackage (%w) e no download de dependências (%v)", err, dlErr)
 		}
 		depsDir := filepath.Join(tmpDir, "deps")
@@ -162,14 +162,113 @@ func fetchLatestWingetRelease(ctx context.Context) (*githubRelease, error) {
 	return &rel, nil
 }
 
-func downloadFile(ctx context.Context, url, destPath string) error {
+// EnsureFastWingetSettings configures winget's network.downloader to "wininet" when not
+// already explicitly set by the user, avoiding slow/stalled Windows Delivery Optimization downloads.
+func EnsureFastWingetSettings(logFn func(string)) {
+	if runtime.GOOS != "windows" {
+		return
+	}
+	localAppData := os.Getenv("LOCALAPPDATA")
+	if localAppData == "" {
+		return
+	}
+	settingsPath := filepath.Join(
+		localAppData,
+		"Packages",
+		"Microsoft.DesktopAppInstaller_8wekyb3d8bbwe",
+		"LocalState",
+		"settings.json",
+	)
+	changed, _ := ensureFastWingetSettingsAt(settingsPath, logFn)
+	if changed && logFn != nil {
+		logFn("Otimização ativada: winget configurado para usar downloader rápido (wininet).")
+	}
+}
+
+func ensureFastWingetSettingsAt(settingsPath string, logFn func(string)) (bool, error) {
+	dir := filepath.Dir(settingsPath)
+	if info, err := os.Stat(dir); err != nil || !info.IsDir() {
+		return false, err
+	}
+
+	var cfg map[string]any
+	raw, err := os.ReadFile(settingsPath)
+	if err != nil {
+		if !os.IsNotExist(err) {
+			return false, err
+		}
+		cfg = map[string]any{
+			"$schema": "https://aka.ms/winget-settings.schema.json",
+		}
+	} else {
+		trimmed := strings.TrimSpace(string(raw))
+		if trimmed == "" {
+			cfg = map[string]any{
+				"$schema": "https://aka.ms/winget-settings.schema.json",
+			}
+		} else {
+			if uErr := json.Unmarshal([]byte(trimmed), &cfg); uErr != nil {
+				// Preserve custom JSONC files (with comments) untouched.
+				return false, nil
+			}
+			if cfg == nil {
+				cfg = map[string]any{}
+			}
+		}
+	}
+
+	netRaw, ok := cfg["network"]
+	var netMap map[string]any
+	if ok {
+		netMap, _ = netRaw.(map[string]any)
+	}
+	if netMap == nil {
+		netMap = map[string]any{}
+	}
+	if existing, ok := netMap["downloader"].(string); ok && strings.TrimSpace(existing) != "" {
+		return false, nil
+	}
+
+	netMap["downloader"] = "wininet"
+	cfg["network"] = netMap
+	if _, hasSchema := cfg["$schema"]; !hasSchema {
+		cfg["$schema"] = "https://aka.ms/winget-settings.schema.json"
+	}
+
+	out, err := json.MarshalIndent(cfg, "", "  ")
+	if err != nil {
+		return false, err
+	}
+	out = append(out, '\n')
+
+	tmpPath := settingsPath + ".tmp"
+	if err := os.WriteFile(tmpPath, out, 0644); err != nil {
+		return false, err
+	}
+	if err := os.Rename(tmpPath, settingsPath); err != nil {
+		_ = os.Remove(tmpPath)
+		if wErr := os.WriteFile(settingsPath, out, 0644); wErr != nil {
+			return false, wErr
+		}
+	}
+	return true, nil
+}
+
+func downloadFile(ctx context.Context, url, destPath string, logFn func(string)) error {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
 		return err
 	}
 	req.Header.Set("User-Agent", "setup-cli/1.0")
 
-	client := &http.Client{Timeout: 10 * time.Minute}
+	transport := &http.Transport{
+		Proxy:                 http.ProxyFromEnvironment,
+		TLSHandshakeTimeout:   15 * time.Second,
+		ResponseHeaderTimeout: 30 * time.Second,
+		IdleConnTimeout:       60 * time.Second,
+		ForceAttemptHTTP2:     true,
+	}
+	client := &http.Client{Transport: transport}
 	resp, err := client.Do(req)
 	if err != nil {
 		return err
@@ -184,12 +283,63 @@ func downloadFile(ctx context.Context, url, destPath string) error {
 	if err != nil {
 		return err
 	}
-	defer f.Close()
 
-	if _, err := io.Copy(f, resp.Body); err != nil {
+	buf := make([]byte, 256*1024)
+	var written int64
+	total := resp.ContentLength
+	start := time.Now()
+	lastReport := start
+
+	for {
+		n, rErr := resp.Body.Read(buf)
+		if n > 0 {
+			wn, wErr := f.Write(buf[:n])
+			written += int64(wn)
+			if wErr != nil {
+				_ = f.Close()
+				_ = os.Remove(destPath)
+				return wErr
+			}
+			if logFn != nil && time.Since(lastReport) >= time.Second {
+				elapsed := time.Since(start).Seconds()
+				speedMBs := 0.0
+				if elapsed > 0 {
+					speedMBs = (float64(written) / (1024 * 1024)) / elapsed
+				}
+				if total > 0 {
+					pct := float64(written) * 100 / float64(total)
+					logFn(fmt.Sprintf("Baixando: %.1f / %.1f MB (%.0f%%) — %.1f MB/s",
+						float64(written)/(1024*1024), float64(total)/(1024*1024), pct, speedMBs))
+				} else {
+					logFn(fmt.Sprintf("Baixando: %.1f MB — %.1f MB/s",
+						float64(written)/(1024*1024), speedMBs))
+				}
+				lastReport = time.Now()
+			}
+		}
+		if rErr != nil {
+			if rErr == io.EOF {
+				break
+			}
+			_ = f.Close()
+			_ = os.Remove(destPath)
+			return rErr
+		}
+	}
+
+	if err := f.Close(); err != nil {
+		_ = os.Remove(destPath)
 		return err
 	}
-	return f.Close()
+	if logFn != nil && written > 0 {
+		elapsed := time.Since(start).Seconds()
+		speedMBs := 0.0
+		if elapsed > 0 {
+			speedMBs = (float64(written) / (1024 * 1024)) / elapsed
+		}
+		logFn(fmt.Sprintf("Download concluído: %.1f MB (%.1f MB/s)", float64(written)/(1024*1024), speedMBs))
+	}
+	return nil
 }
 
 func runAddAppxPackage(ctx context.Context, bundlePath string, depPaths []string) error {

@@ -1,6 +1,9 @@
 package main
 
 import (
+	"encoding/json"
+	"errors"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -248,5 +251,243 @@ func TestUIModelTransitions(t *testing.T) {
 	// Verify view renders cleanly in all modes
 	if out := m.View(); !strings.Contains(out, "Resumo da Instalação") {
 		t.Errorf("expected summary view output")
+	}
+}
+
+func TestWaitForInstallEventNilSafe(t *testing.T) {
+	if cmd := waitForInstallEvent(nil); cmd != nil {
+		t.Errorf("expected nil tea.Cmd when events channel is nil")
+	}
+}
+
+func TestEnterStartsInstallAndStreamsLogs(t *testing.T) {
+	t.Setenv("LOCALAPPDATA", t.TempDir())
+	cat, err := LoadEmbeddedCatalog()
+	if err != nil {
+		t.Fatalf("LoadEmbeddedCatalog: %v", err)
+	}
+
+	selPath := filepath.Join(t.TempDir(), "selection.json")
+	m := NewModel(cat, "windows", selPath)
+	m.selected["7zip"] = true
+
+	// 1. Pressing Enter before PM is ready must stay in browse mode with warning.
+	m.pmReady = false
+	u, cmd := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = u.(Model)
+	if m.mode != viewBrowse {
+		t.Fatalf("expected browse mode while pmReady=false, got %v", m.mode)
+	}
+	if cmd != nil {
+		t.Errorf("expected nil cmd while pmReady=false")
+	}
+
+	// 2. Pressing Enter when PM is ready starts install and binds non-nil installEvents.
+	m.pmReady = true
+	u, cmd = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = u.(Model)
+	if m.installCancel != nil {
+		defer m.installCancel()
+	}
+	if m.mode != viewInstalling {
+		t.Fatalf("expected viewInstalling after Enter, got %v", m.mode)
+	}
+	if m.installEvents == nil {
+		t.Fatalf("expected non-nil installEvents after Enter")
+	}
+	if cmd == nil {
+		t.Fatalf("expected non-nil tea.Cmd listening to installEvents after Enter")
+	}
+	// Cancel background goroutine immediately so we can feed deterministic UI events.
+	m.installCancel()
+
+	item := m.queue[0].item
+	u, _ = m.Update(installItemStartMsg{index: 0, item: item})
+	m = u.(Model)
+	u, _ = m.Update(installLogLineMsg{index: 0, line: "Baixando https://7-zip.org/a/7z.msi"})
+	m = u.(Model)
+	if m.queue[0].status != StatusInstalling {
+		t.Errorf("expected item status Installing, got %v", m.queue[0].status)
+	}
+	view := m.View()
+	if !strings.Contains(view, "Baixando https://7-zip.org/a/7z.msi") {
+		t.Errorf("expected real-time log line in View(), got:\n%s", view)
+	}
+
+	u, _ = m.Update(installItemDoneMsg{index: 0, item: item, err: nil})
+	m = u.(Model)
+	if m.queue[0].status != StatusDone || !m.installed[item.ID] {
+		t.Errorf("expected item marked done & installed")
+	}
+
+	u, _ = m.Update(installBatchDoneMsg{})
+	m = u.(Model)
+	if m.mode != viewSummary {
+		t.Errorf("expected viewSummary after installBatchDoneMsg, got %v", m.mode)
+	}
+}
+
+func TestClassifyWingetExitCode(t *testing.T) {
+	cases := []struct {
+		name      string
+		code      uint32
+		wantOK    bool
+		wantRetry bool
+	}{
+		{"success", 0, true, false},
+		{"no applicable update", 0x8A15002B, true, false},
+		{"already installed", 0x8A150061, true, false},
+		{"reboot required winget", 0x8A150109, true, false},
+		{"reboot required msi 3010", 3010, true, false},
+		{"reboot initiated msi 1641", 1641, true, false},
+		{"hash mismatch must fail", 0x8A150011, false, false},
+		{"not found", 0x8A150014, false, false},
+		{"msi busy 1618 retryable", 1618, false, true},
+		{"winget db busy retryable", 0x8A150001, false, true},
+		{"installer busy retryable", 0x8A15010E, false, true},
+		{"unknown failure", 1, false, false},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			ok, retry, _ := classifyWingetExitCode(int(tc.code))
+			if ok != tc.wantOK || retry != tc.wantRetry {
+				t.Errorf("code=0x%X: got (ok=%v, retry=%v), want (ok=%v, retry=%v)",
+					tc.code, ok, retry, tc.wantOK, tc.wantRetry)
+			}
+		})
+	}
+}
+
+func TestSanitizeLogLineAndSpinner(t *testing.T) {
+	raw := "\x1b[?25l\x1b[32mBaixando\x1b[0m https://example.com/app.msi\x1b[K"
+	got := sanitizeLogLine(raw)
+	want := "Baixando https://example.com/app.msi"
+	if got != want {
+		t.Errorf("sanitizeLogLine: got %q, want %q", got, want)
+	}
+
+	for _, noisy := range []string{"", "-", "\\", "|", "/", "███░░░", "  ▓▒░  "} {
+		if !isSpinnerFrame(noisy) {
+			t.Errorf("expected %q to be treated as spinner/noise frame", noisy)
+		}
+	}
+	if isSpinnerFrame("12.4 MB / 48.0 MB") {
+		t.Errorf("progress text with bytes should not be filtered as spinner frame")
+	}
+}
+
+func TestStickyLogScrollAndWrap(t *testing.T) {
+	cat, err := LoadEmbeddedCatalog()
+	if err != nil {
+		t.Fatalf("LoadEmbeddedCatalog: %v", err)
+	}
+	m := NewModel(cat, "windows", filepath.Join(t.TempDir(), "selection.json"))
+	m.width = 110
+	m.height = 24
+	m.resizeComponents()
+
+	for i := 0; i < 40; i++ {
+		m.appendLog("Linha de teste longa para verificar quebra e rolagem automática no viewport do log")
+	}
+	if !m.logViewport.AtBottom() {
+		t.Errorf("expected viewport to stay at bottom while tailing")
+	}
+
+	// Scroll up; subsequent log appends must NOT yank the user back to bottom.
+	m.logViewport.GotoTop()
+	if m.logViewport.AtBottom() {
+		t.Fatalf("expected viewport not at bottom after GotoTop")
+	}
+	m.appendLog("Nova linha enquanto usuário lê o topo")
+	if m.logViewport.AtBottom() {
+		t.Errorf("expected sticky scroll to preserve user's scroll position when not at bottom")
+	}
+}
+
+func TestEnsureFastWingetSettingsAt(t *testing.T) {
+	// 1. Missing file -> creates settings.json with wininet
+	dir1 := t.TempDir()
+	p1 := filepath.Join(dir1, "settings.json")
+	changed, err := ensureFastWingetSettingsAt(p1, nil)
+	if err != nil || !changed {
+		t.Fatalf("case 1: expected changed=true, err=nil; got changed=%v, err=%v", changed, err)
+	}
+	var cfg map[string]any
+	raw, _ := os.ReadFile(p1)
+	if err := json.Unmarshal(raw, &cfg); err != nil {
+		t.Fatalf("case 1: invalid json written: %v", err)
+	}
+	netMap := cfg["network"].(map[string]any)
+	if netMap["downloader"] != "wininet" {
+		t.Errorf("case 1: expected downloader=wininet, got %v", netMap["downloader"])
+	}
+
+	// 2. Existing custom downloader -> untouched
+	dir2 := t.TempDir()
+	p2 := filepath.Join(dir2, "settings.json")
+	_ = os.WriteFile(p2, []byte(`{"network":{"downloader":"do"}}`), 0644)
+	changed, err = ensureFastWingetSettingsAt(p2, nil)
+	if err != nil || changed {
+		t.Fatalf("case 2: expected changed=false, err=nil; got changed=%v, err=%v", changed, err)
+	}
+
+	// 3. JSONC with comments -> preserved untouched
+	dir3 := t.TempDir()
+	p3 := filepath.Join(dir3, "settings.json")
+	commented := "// user comment\n{\n  \"visual\": {\"progressBar\": \"rainbow\"}\n}\n"
+	_ = os.WriteFile(p3, []byte(commented), 0644)
+	changed, err = ensureFastWingetSettingsAt(p3, nil)
+	if err != nil || changed {
+		t.Fatalf("case 3: expected JSONC untouched; got changed=%v, err=%v", changed, err)
+	}
+	after, _ := os.ReadFile(p3)
+	if string(after) != commented {
+		t.Errorf("case 3: JSONC file was modified")
+	}
+}
+
+func TestParseWingetListTruncatedIDsAndSearchByID(t *testing.T) {
+	cat, err := LoadEmbeddedCatalog()
+	if err != nil {
+		t.Fatalf("LoadEmbeddedCatalog: %v", err)
+	}
+
+	sample := strings.Join([]string{
+		"Nome                                       ID                                 Versão\r",
+		"-------------------------------------------------------------------------------------\r",
+		"Intel Driver & Support Assistant           Intel.IntelDriverAndSupportAssis…  24.2.0\r",
+	}, "\n")
+	installed := ParseWingetListOutput(sample, cat)
+	if !installed["intel-dsa"] {
+		t.Errorf("expected truncated winget ID to match intel-dsa")
+	}
+
+	m := NewModel(cat, "windows", filepath.Join(t.TempDir(), "sel.json"))
+	m.searchQuery = "vcredist-2015-x64"
+	entries := m.visibleEntries()
+	if len(entries) == 0 || entries[0].item.ID != "vcredist-2015-x64" {
+		t.Errorf("expected search by catalog ID to match vcredist-2015-x64")
+	}
+
+	m.searchQuery = "@google/gemini-cli"
+	entries = m.visibleEntries()
+	if len(entries) == 0 || entries[0].item.ID != "gemini-cli" {
+		t.Errorf("expected search by npm package to match gemini-cli")
+	}
+
+	// Ensure narrow and wide install views render cleanly without errors.
+	m.mode = viewInstalling
+	m.queue = []queueEntry{
+		{item: cat.Categories[0].Items[0], status: StatusInstalling},
+		{item: cat.Categories[0].Items[1], status: StatusError, errMsg: errors.New("boom").Error()},
+	}
+	for _, dims := range [][2]int{{80, 24}, {120, 36}} {
+		m.width = dims[0]
+		m.height = dims[1]
+		m.resizeComponents()
+		if out := m.View(); out == "" {
+			t.Errorf("empty View() at %dx%d", dims[0], dims[1])
+		}
 	}
 }
