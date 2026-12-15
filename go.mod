@@ -1,4 +1,4 @@
-module setup-cli
+module rigup
 
 go 1.24.2
 

@@ -97,7 +97,7 @@ var (
 	styleFooter       = lipgloss.NewStyle().Foreground(lipgloss.Color("248"))
 )
 
-// Model is the root Bubble Tea model for setup-cli.
+// Model is the root Bubble Tea model for rigup.
 type Model struct {
 	catalog       *Catalog
 	targetOS      string
@@ -988,7 +988,7 @@ func (m Model) renderHeader() string {
 	}
 
 	line1 := fmt.Sprintf("%s  %s  |  %s  |  Selecionados: %s%s",
-		styleTitle.Render("setup-cli"),
+		styleTitle.Render("rigup"),
 		styleMuted.Render(fmt.Sprintf("[%s/%s]", osLabel, runtime.GOARCH)),
 		pmStyled,
 		styleSelectedMark.Render(fmt.Sprintf("%d", len(m.selected))),

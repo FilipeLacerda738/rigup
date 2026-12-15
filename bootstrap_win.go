@@ -94,7 +94,7 @@ func BootstrapWinget(ctx context.Context, logFn func(string)) (string, error) {
 		return "", fmt.Errorf("asset .msixbundle não encontrado na release %s", rel.TagName)
 	}
 
-	tmpDir, err := os.MkdirTemp("", "setup-cli-winget-*")
+	tmpDir, err := os.MkdirTemp("", "rigup-winget-*")
 	if err != nil {
 		return "", fmt.Errorf("erro ao criar pasta temporária: %w", err)
 	}
@@ -141,7 +141,7 @@ func fetchLatestWingetRelease(ctx context.Context) (*githubRelease, error) {
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "setup-cli/1.0")
+	req.Header.Set("User-Agent", "rigup/"+appVersion)
 	req.Header.Set("Accept", "application/vnd.github+json")
 
 	client := &http.Client{Timeout: 30 * time.Second}
@@ -259,7 +259,7 @@ func downloadFile(ctx context.Context, url, destPath string, logFn func(string))
 	if err != nil {
 		return err
 	}
-	req.Header.Set("User-Agent", "setup-cli/1.0")
+	req.Header.Set("User-Agent", "rigup/"+appVersion)
 
 	transport := &http.Transport{
 		Proxy:                 http.ProxyFromEnvironment,

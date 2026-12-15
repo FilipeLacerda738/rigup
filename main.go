@@ -11,7 +11,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 )
 
-const appVersion = "1.0.0"
+var appVersion = "1.1.0"
 
 func main() {
 	showVersion := flag.Bool("version", false, "Exibe versão e informações do catálogo")
@@ -25,7 +25,7 @@ func main() {
 	}
 
 	if *showVersion {
-		fmt.Printf("setup-cli v%s (%s/%s) — %d categorias, %d aplicativos\n",
+		fmt.Printf("rigup v%s (%s/%s) — %d categorias, %d aplicativos\n",
 			appVersion, runtime.GOOS, runtime.GOARCH, len(cat.Categories), cat.TotalItems())
 		return
 	}
@@ -46,7 +46,7 @@ func main() {
 		m.detectingApps = false
 		m.resizeComponents()
 
-		fmt.Printf("setup-cli v%s (%s/%s)\n", appVersion, runtime.GOOS, runtime.GOARCH)
+		fmt.Printf("rigup v%s (%s/%s)\n", appVersion, runtime.GOOS, runtime.GOARCH)
 		fmt.Printf("Gerenciador: %s (ok=%v)\n", pmStatus, pmOK)
 		fmt.Printf("Catálogo embutido: %d categorias, %d aplicativos\n", len(cat.Categories), cat.TotalItems())
 		fmt.Printf("Detectados como já instalados na máquina: %d\n\n", len(installed))

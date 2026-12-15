@@ -360,7 +360,7 @@ type batchLogger struct {
 
 func newBatchLogger(events chan<- tea.Msg) *batchLogger {
 	bl := &batchLogger{events: events}
-	logPath := filepath.Join(os.TempDir(), "setup-cli-install.log")
+	logPath := filepath.Join(os.TempDir(), "rigup-install.log")
 	f, err := os.Create(logPath)
 	if err == nil {
 		bl.file = f
@@ -719,7 +719,7 @@ func installItemLinux(ctx context.Context, item AppItem, aptUpdated *bool, logFn
 		if err := ensureAptUpdated(); err != nil {
 			return err
 		}
-		tmpFile, err := os.CreateTemp("", "setup-cli-*.deb")
+		tmpFile, err := os.CreateTemp("", "rigup-*.deb")
 		if err != nil {
 			return err
 		}

@@ -1,7 +1,16 @@
 # Seleção local do usuário
 selection.json
 
+# Binários compilados localmente e artefatos de release
+dist/
+rigup-windows-amd64.exe
+rigup-linux-amd64
+rigup.exe
+rigup
+SHA256SUMS.txt
+
 # Arquivos temporários de build/SO
 *.tmp
+*.log
 .DS_Store
 Thumbs.db
