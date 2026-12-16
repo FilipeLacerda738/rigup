@@ -52,11 +52,11 @@ jobs:
           mkdir -p dist
           GOOS=windows GOARCH=amd64 go build -trimpath \
             -ldflags="-s -w -X main.appVersion=${VERSION}" \
-            -o dist/rigup-windows-amd64.exe .
+            -o dist/loadout-windows-amd64.exe .
           GOOS=linux GOARCH=amd64 go build -trimpath \
             -ldflags="-s -w -X main.appVersion=${VERSION}" \
-            -o dist/rigup-linux-amd64 .
-          (cd dist && sha256sum rigup-windows-amd64.exe rigup-linux-amd64 > SHA256SUMS.txt)
+            -o dist/loadout-linux-amd64 .
+          (cd dist && sha256sum loadout-windows-amd64.exe loadout-linux-amd64 > SHA256SUMS.txt)
           cat dist/SHA256SUMS.txt
 
       - name: Publish GitHub Release
@@ -66,18 +66,18 @@ jobs:
           VERSION: ${{ steps.meta.outputs.version }}
         run: |
           cat <<'EOF' > release-notes.md
-          ## rigup v${VERSION}
+          ## loadout v${VERSION}
 
           Provisionador interativo de aplicativos em lote (TUI) para **Windows 10/11** (`winget`/`msstore`/`npm`) e **Ubuntu/Debian Linux** (`apt`/`snap`/`.deb`/`npm`) com catálogo embutido de 134 aplicativos em 9 categorias.
 
           ### Artefatos incluídos
-          - `rigup-windows-amd64.exe` — Executável estático para Windows 10/11 (x64)
-          - `rigup-linux-amd64` — Executável estático para Ubuntu/Debian Linux (x64)
+          - `loadout-windows-amd64.exe` — Executável estático para Windows 10/11 (x64)
+          - `loadout-linux-amd64` — Executável estático para Ubuntu/Debian Linux (x64)
           - `SHA256SUMS.txt` — Checksums SHA-256 dos binários
 
           ### Principais novidades e correções
-          - **Novo nome & identidade:** projeto renomeado para **`rigup`** com documentação técnica completa.
-          - **Log em tempo real corrigido:** correção do deadlock de canal `nil` ao iniciar instalações, sanitização de sequências ANSI, quebra de linha automática, sticky-scroll e gravação persistente em `%TEMP%\rigup-install.log` (`/tmp/rigup-install.log`).
+          - **Novo nome & identidade:** projeto renomeado para **`loadout`** com documentação técnica completa.
+          - **Log em tempo real corrigido:** correção do deadlock de canal `nil` ao iniciar instalações, sanitização de sequências ANSI, quebra de linha automática, sticky-scroll e gravação persistente em `%TEMP%\loadout-install.log` (`/tmp/loadout-install.log`).
           - **Downloads muito mais rápidos:** ativação automática do downloader `wininet` no `winget` (evitando throttling do Delivery Optimization), execução paralela de até 3 apps simultâneos no Windows com retry automático em conflitos de MSI (`1618`) e lock SQLite (`0x8A150001`).
           - **Tratamento preciso de códigos de saída:** correção de `0x8A150011` (hash mismatch), suporte a `0x8A150061` (já instalado) e `3010`/`1641`/`0x8A150109` (sucesso com reinicialização pendente).
           - **Melhorias de TUI e catálogo:** spinner animado + cronômetro, layout sem overflow em terminais estreitos e largos, busca por `id`/`npm`, detecção de IDs truncados do `winget list` e correção do ID oficial do `NVIDIA App` (`XP8CLZL93F5Z4P` via `msstore`).
@@ -86,16 +86,16 @@ jobs:
 
           if gh release view "${TAG}" >/dev/null 2>&1; then
             gh release upload "${TAG}" \
-              dist/rigup-windows-amd64.exe \
-              dist/rigup-linux-amd64 \
+              dist/loadout-windows-amd64.exe \
+              dist/loadout-linux-amd64 \
               dist/SHA256SUMS.txt \
               --clobber
-            gh release edit "${TAG}" --title "rigup ${TAG}" --notes-file release-notes.md
+            gh release edit "${TAG}" --title "loadout ${TAG}" --notes-file release-notes.md
           else
             gh release create "${TAG}" \
-              dist/rigup-windows-amd64.exe \
-              dist/rigup-linux-amd64 \
+              dist/loadout-windows-amd64.exe \
+              dist/loadout-linux-amd64 \
               dist/SHA256SUMS.txt \
-              --title "rigup ${TAG}" \
+              --title "loadout ${TAG}" \
               --notes-file release-notes.md
           fi

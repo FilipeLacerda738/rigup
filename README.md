@@ -1,4 +1,4 @@
-# rigup
+# loadout
 
 Provisionador interativo de estações de trabalho em lote (TUI) escrito em Go, projetado para configurar máquinas **Windows 10/11** e **Ubuntu/Debian Linux** a partir de um **binário único sem dependências externas** (`CGO_ENABLED=0`) com catálogo embutido via `//go:embed`.
 
@@ -22,11 +22,11 @@ Provisionador interativo de estações de trabalho em lote (TUI) escrito em Go, 
 
 ## Visão Geral e Arquitetura
 
-O `rigup` combina uma interface baseada na **Elm Architecture** ([Bubble Tea](https://github.com/charmbracelet/bubbletea) + [Lip Gloss](https://github.com/charmbracelet/lipgloss) + [Bubbles](https://github.com/charmbracelet/bubbles)) com um executor assíncrono de instalações que transmite stdout/stderr sanitizados em tempo real para a TUI e para disco sem bloquear o loop de renderização.
+O `loadout` combina uma interface baseada na **Elm Architecture** ([Bubble Tea](https://github.com/charmbracelet/bubbletea) + [Lip Gloss](https://github.com/charmbracelet/lipgloss) + [Bubbles](https://github.com/charmbracelet/bubbles)) com um executor assíncrono de instalações que transmite stdout/stderr sanitizados em tempo real para a TUI e para disco sem bloquear o loop de renderização.
 
 ```text
 ┌───────────────────────────────────────────────────────────────────────────┐
-│                                 rigup                                     │
+│                                loadout                                    │
 ├───────────────────────────────────────────────────────────────────────────┤
 │  main.go           Flags (--version, --check), bootstrap do tea.Program   │
 │  catalog.go        //go:embed catalog.json (9 categorias, 134 apps),      │
@@ -53,18 +53,18 @@ Baixe o executável correspondente à sua plataforma na página de **Releases** 
 
 | Plataforma | Arquitetura | Artefato |
 | :--- | :--- | :--- |
-| Windows 10 / 11 | `amd64` | `rigup-windows-amd64.exe` |
-| Ubuntu / Debian Linux | `amd64` | `rigup-linux-amd64` |
+| Windows 10 / 11 | `amd64` | `loadout-windows-amd64.exe` |
+| Ubuntu / Debian Linux | `amd64` | `loadout-linux-amd64` |
 | Integridade | SHA-256 | `SHA256SUMS.txt` |
 
 ### Windows (PowerShell / Windows Terminal)
 
 ```powershell
 # Verificação opcional de integridade
-Get-FileHash .\rigup-windows-amd64.exe -Algorithm SHA256
+Get-FileHash .\loadout-windows-amd64.exe -Algorithm SHA256
 
 # Executar TUI interativa
-.\rigup-windows-amd64.exe
+.\loadout-windows-amd64.exe
 ```
 
 ### Ubuntu / Debian Linux
@@ -74,8 +74,8 @@ Get-FileHash .\rigup-windows-amd64.exe -Algorithm SHA256
 sha256sum -c SHA256SUMS.txt --ignore-missing
 
 # Permissão de execução e inicialização
-chmod +x ./rigup-linux-amd64
-./rigup-linux-amd64
+chmod +x ./loadout-linux-amd64
+./loadout-linux-amd64
 ```
 
 ---
@@ -83,7 +83,7 @@ chmod +x ./rigup-linux-amd64
 ## Flags de Linha de Comando
 
 ```text
-rigup [flags]
+loadout [flags]
 ```
 
 | Flag | Descrição |
@@ -104,7 +104,7 @@ A função `OrderInstallQueue` ordena a fila selecionada antes do disparo para g
    - **Windows:** executados em um **worker pool paralelo de até 3 workers simultâneos** (`maxWindowsParallelWorkers = 3`), sobrepondo download de rede e descompactação/instalação. Quando mais de 1 worker está ativo, cada linha de log recebe prefixo `[NomeDoApp]`.
    - **Linux:** executados sequencialmente para respeitar o lock global do `dpkg` (`/var/lib/dpkg/lock-frontend`), utilizando `-o DPkg::Lock::Timeout=60` em todas as invocações `apt-get`.
 3. **Fase 3 — CLIs Globais via `npm` (Sequencial):**
-   - Instaladas ao final (`npm install -g --no-audit --no-fund --loglevel=info`), evitando disputas no cache global do `npm`. Caso `npm` não esteja no `PATH`, o `rigup` instala `OpenJS.NodeJS.LTS` (Windows) ou `nodejs npm` (Linux) automaticamente.
+   - Instaladas ao final (`npm install -g --no-audit --no-fund --loglevel=info`), evitando disputas no cache global do `npm`. Caso `npm` não esteja no `PATH`, o `loadout` instala `OpenJS.NodeJS.LTS` (Windows) ou `nodejs npm` (Linux) automaticamente.
 
 ---
 
@@ -112,7 +112,7 @@ A função `OrderInstallQueue` ordena a fila selecionada antes do disparo para g
 
 ### Windows (`winget` + `bootstrap_win.go`)
 
-- **Bootstrap automático do `winget`:** se `winget.exe` não for encontrado no `PATH` nem em `%LOCALAPPDATA%\Microsoft\WindowsApps\winget.exe`, o `rigup` consulta a API oficial `microsoft/winget-cli/releases/latest`, baixa o `.msixbundle` do `Microsoft.DesktopAppInstaller` e executa `Add-AppxPackage` (com fallback automático para extração segura das dependências da arquitetura em `DesktopAppInstaller_Dependencies.zip`, incluindo proteção contra Zip Slip).
+- **Bootstrap automático do `winget`:** se `winget.exe` não for encontrado no `PATH` nem em `%LOCALAPPDATA%\Microsoft\WindowsApps\winget.exe`, o `loadout` consulta a API oficial `microsoft/winget-cli/releases/latest`, baixa o `.msixbundle` do `Microsoft.DesktopAppInstaller` e executa `Add-AppxPackage` (com fallback automático para extração segura das dependências da arquitetura em `DesktopAppInstaller_Dependencies.zip`, incluindo proteção contra Zip Slip).
 - **Otimização automática de velocidade (`wininet`):** antes de iniciar lotes no Windows, `EnsureFastWingetSettings` verifica `%LOCALAPPDATA%\Packages\Microsoft.DesktopAppInstaller_8wekyb3d8bbwe\LocalState\settings.json`. Caso `network.downloader` não esteja definido pelo usuário, configura `"wininet"` (substituindo o Delivery Optimization padrão do Windows, notoriamente sujeito a throttling). Arquivos JSONC com comentários ou com `downloader` já definido são preservados intactos.
 - **Flags não-interativas:** toda instalação usa:
   ```text
@@ -120,7 +120,7 @@ A função `OrderInstallQueue` ordena a fila selecionada antes do disparo para g
   ```
 - **Matriz de códigos de saída (`classifyWingetExitCode`):**
 
-| Código (Hex / Dec) | Significado (`AppInstallerErrors.h` / MSI) | Ação do `rigup` |
+| Código (Hex / Dec) | Significado (`AppInstallerErrors.h` / MSI) | Ação do `loadout` |
 | :--- | :--- | :--- |
 | `0x0` | Sucesso | Marca como `Concluído ✓` |
 | `0x8A15002B` | `UPDATE_NOT_APPLICABLE` (já na última versão) | Trata como `Concluído ✓` |
@@ -224,8 +224,8 @@ As teclas `S` e `L` serializam e restauram IDs selecionados no diretório atual 
 - **Sanitização ANSI:** sequências CSI (`\x1b[...]`), OSC (`\x1b]...`), caracteres de controle e frames de spinner/barra de blocos são removidos antes da renderização, impedindo corrupção do terminal.
 - **Quebra de linha e sticky-scroll:** o viewport mantém até `2000` linhas com wrap dinâmico ao redimensionar a janela (`tea.WindowSizeMsg`).
 - **Arquivo de log em disco:** toda sessão de instalação grava linhas com timestamp `[HH:MM:SS]` em:
-  - **Windows:** `%TEMP%\rigup-install.log`
-  - **Linux:** `/tmp/rigup-install.log`
+  - **Windows:** `%TEMP%\loadout-install.log`
+  - **Linux:** `/tmp/loadout-install.log`
 - Ao final do lote, eventuais falhas são resumidas automaticamente nas últimas linhas do log.
 
 ---
@@ -242,12 +242,12 @@ go test -v ./...
 # Build estático Windows (amd64)
 CGO_ENABLED=0 GOOS=windows GOARCH=amd64 \
   go build -trimpath -ldflags="-s -w -X main.appVersion=1.1.0" \
-  -o rigup-windows-amd64.exe .
+  -o loadout-windows-amd64.exe .
 
 # Build estático Linux (amd64)
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
   go build -trimpath -ldflags="-s -w -X main.appVersion=1.1.0" \
-  -o rigup-linux-amd64 .
+  -o loadout-linux-amd64 .
 ```
 
 ---
@@ -257,6 +257,6 @@ CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
 O workflow [.github/workflows/release.yml](.github/workflows/release.yml) é disparado automaticamente a cada push de tag semântica (`v*`, ex.: `v1.1.0`):
 
 1. Executa `go vet ./...` e `go test -v ./...`.
-2. Compila `rigup-windows-amd64.exe` e `rigup-linux-amd64` com `CGO_ENABLED=0`, `-trimpath` e versão injetada via `-ldflags "-X main.appVersion=..."`.
+2. Compila `loadout-windows-amd64.exe` e `loadout-linux-amd64` com `CGO_ENABLED=0`, `-trimpath` e versão injetada via `-ldflags "-X main.appVersion=..."`.
 3. Gera `SHA256SUMS.txt` para verificação de integridade.
 4. Publica a GitHub Release anexando os dois executáveis e os checksums.

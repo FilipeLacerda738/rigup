@@ -1,4 +1,4 @@
-module rigup
+module loadout
 
 go 1.24.2
 

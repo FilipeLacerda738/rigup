@@ -3,10 +3,10 @@ selection.json
 
 # Binários compilados localmente e artefatos de release
 dist/
-rigup-windows-amd64.exe
-rigup-linux-amd64
-rigup.exe
-rigup
+loadout-windows-amd64.exe
+loadout-linux-amd64
+loadout.exe
+loadout
 SHA256SUMS.txt
 
 # Arquivos temporários de build/SO
